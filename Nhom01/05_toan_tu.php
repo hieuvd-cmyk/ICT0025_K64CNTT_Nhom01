@@ -1,39 +1,50 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bài 05_Toán tử</title>
+    <title>Các phép toán trong PHP</title>
 </head>
 <body>
+
     <?php
-        $x = 10;
-        $y = 3;
+    $a = 10;
+    $b = 3;
 
-        echo "<h3>1. Toán tử số học:</h3>";
-        echo "$x + $y = " . ($x + $y) . "<br>";
-        echo "$x - $y = " . ($x - $y) . "<br>";
-        echo "$x * $y = " . ($x * $y) . "<br>";
-        echo "$x / $y = " . ($x / $y) . "<br>";
-        echo "$x % $y = " . ($x % $y) . "<br>";
+    echo "<h1>Bài thực hành các phép toán PHP</h1>";
 
-        echo "<h3>2. Phép gán kết hợp:</h3>";
-        $so = 10;
-        $so += 5; // $so = $so + 5
-        echo "Giá trị sau khi dùng += 5 là: $so<br>";
+    echo "<h2>1. Phép toán số học</h2>";
+    echo "<p>$a + $b = " . ($a + $b) . "</p>";
+    echo "<p>$a - $b = " . ($a - $b) . "</p>";
+    echo "<p>$a * $b = " . ($a * $b) . "</p>";
+    echo "<p>$a / $b = " . ($a / $b) . "</p>";
+    echo "<p>$a % $b = " . ($a % $b) . "</p>";
 
-        echo "<h3>3. So sánh 5 với '5':</h3><pre>";
-        echo "So sánh 5 == '5': ";
-        var_dump(5 == "5");
-        echo "So sánh 5 === '5': ";
-        var_dump(5 === "5");
-        echo "</pre>";
+    echo "<h2>2. Phép gán kết hợp</h2>";
+    $tong = $a;
+    $tong += $b;
+    echo "<p>Giá trị sau khi sử dụng += : " . $tong . "</p>";
 
-        echo "<h3>4. Toán tử logic &&:</h3><pre>";
-        $kiem_tra = (10 > 5 && 3 < 5);
-        echo "Biểu thức (10 > 5 && 3 < 5): ";
-        var_dump($kiem_tra);
-        echo "</pre>";
+    echo "<h2>3. Phép toán so sánh</h2>";
+    $x = 5;
+    $y = "5";
+
+    echo '<p>5 == "5": ';
+    var_dump($x == $y);
+    echo "</p>";
+
+    echo '<p>5 === "5": ';
+    var_dump($x === $y);
+    echo "</p>";
+
+    echo "<h2>4. Phép toán logic</h2>";
+    $ketQua = ($a > 0 && $b > 0);
+
+    echo "<p>10 > 0 && 3 > 0: ";
+    var_dump($ketQua);
+    echo "</p>";
     ?>
+
 </body>
 </html>
