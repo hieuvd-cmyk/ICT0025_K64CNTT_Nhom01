@@ -9,7 +9,6 @@
 <body>
 
     <?php
-    // Khai báo hai số khác 0
     $a = 10;
     $b = 3;
 
