@@ -12,6 +12,13 @@
         echo "Công việc " . $i . "<br>";
     }
     ?>
+    <?php
+    $n = 10;
+    while ($n > 0) {
+        echo $n . " ";
+        $n = $n - 3;
+    }
+    ?>
 </body>
 </html>
 
