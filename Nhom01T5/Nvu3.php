@@ -8,9 +8,10 @@
 <body>
     <?php
     $soluong = 5;
-    for ($i = 1, $i <=$soluong, $i++){
+    for ($i = 1; $i <= $soluong; $i++){
         echo "Công việc " . $i . "<br>";
     }
     ?>
 </body>
 </html>
+
