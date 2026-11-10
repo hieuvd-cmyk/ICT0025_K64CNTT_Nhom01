@@ -1,5 +1,5 @@
 <?php
-require_once 'khoi_tao.php';
+$file_json = 'users.json';
 $error = '';
 $success = '';
 
@@ -14,8 +14,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     } elseif ($matkhau !== $nhap_lai) {
         $error = 'Mật khẩu nhập lại không khớp!';
     } else {
+        $users = [];
+        if (file_exists($file_json)) {
+            $users = json_decode(file_get_contents($file_json), true) ?? [];
+        }
+
         $exists = false;
-        foreach ($_SESSION['all_users'] as $u) {
+        foreach ($users as $u) {
             if ($u['email'] === $email) {
                 $exists = true;
                 break;
@@ -33,8 +38,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 'sodienthoai' => '',
                 'vai_tro' => 'user'
             ];
-            // Thêm trực tiếp vào mảng trong Session
-            $_SESSION['all_users'][] = $new_user;
+            $users[] = $new_user;
+            file_put_contents($file_json, json_encode($users, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
             $success = 'Đăng ký thành công! <a href="dang_nhap.php">Đăng nhập ngay</a>';
         }
     }

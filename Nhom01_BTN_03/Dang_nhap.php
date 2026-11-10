@@ -1,5 +1,6 @@
 <?php
-require_once 'khoi_tao.php';
+session_start();
+$file_json = 'users.json';
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
@@ -9,8 +10,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     if (empty($email) || empty($matkhau)) {
         $error = 'Vui lòng nhập đầy đủ email và mật khẩu!';
     } else {
+        $users = [];
+        if (file_exists($file_json)) {
+            $users = json_decode(file_get_contents($file_json), true) ?? [];
+        }
+
         $logged_in = null;
-        foreach ($_SESSION['all_users'] as $u) {
+        foreach ($users as $u) {
             if ($u['email'] === $email && password_verify($matkhau, $u['matkhau'])) {
                 $logged_in = $u;
                 break;

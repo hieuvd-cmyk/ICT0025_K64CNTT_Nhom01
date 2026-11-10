@@ -50,6 +50,7 @@ body {
     border: 1px solid #cbd5e0;
     border-radius: 6px;
     font-size: 15px;
+    transition: border-color 0.3s;
 }
 
 .form-group input:focus {
@@ -67,6 +68,7 @@ body {
     font-weight: 600;
     border-radius: 6px;
     cursor: pointer;
+    transition: background 0.3s;
     text-decoration: none;
     display: inline-block;
     text-align: center;
@@ -84,8 +86,15 @@ body {
     text-align: center;
 }
 
-.alert-error { background: #fed7d7; color: #9b2c2c; }
-.alert-success { background: #c6f6d5; color: #22543d; }
+.alert-error {
+    background: #fed7d7;
+    color: #9b2c2c;
+}
+
+.alert-success {
+    background: #c6f6d5;
+    color: #22543d;
+}
 
 .switch-link {
     text-align: center;
@@ -97,6 +106,10 @@ body {
     color: #667eea;
     text-decoration: none;
     font-weight: 600;
+}
+
+.switch-link a:hover {
+    text-decoration: underline;
 }
 
 table {
@@ -112,7 +125,10 @@ th, td {
     font-size: 14px;
 }
 
-th { background: #667eea; color: white; }
+th {
+    background: #667eea;
+    color: white;
+}
 
 .badge-admin { background: #e53e3e; color: white; padding: 3px 8px; border-radius: 4px; font-size: 12px; }
 .badge-user { background: #3182ce; color: white; padding: 3px 8px; border-radius: 4px; font-size: 12px; }

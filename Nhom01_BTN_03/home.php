@@ -1,12 +1,15 @@
 <?php
-require_once 'khoi_tao.php';
+session_start();
 if (!isset($_SESSION['user'])) {
     header('Location: dang_nhap.php');
     exit();
 }
 
+$file_json = 'users.json';
 $action = $_GET['action'] ?? 'home';
-$success = '';
+$success = ''; $error = '';
+
+$users = json_decode(file_get_contents($file_json), true) ?? [];
 
 // Xử lý cập nhật thông tin cá nhân
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && $action == 'profile') {
@@ -14,32 +17,34 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && $action == 'profile') {
     $sodienthoai = trim($_POST['sodienthoai']);
     $matkhau_moi = $_POST['matkhau_moi'];
 
-    foreach ($_SESSION['all_users'] as &$u) {
+    foreach ($users as &$u) {
         if ($u['id'] == $_SESSION['user']['id']) {
             $u['hovaten'] = $hovaten;
             $u['sodienthoai'] = $sodienthoai;
             if (!empty($matkhau_moi)) {
                 $u['matkhau'] = password_hash($matkhau_moi, PASSWORD_DEFAULT);
             }
-            $_SESSION['user'] = $u;
+            $_SESSION['user'] = $u; // Cập nhật lại session
         }
     }
+    file_put_contents($file_json, json_encode($users, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
     $success = 'Cập nhật thông tin thành công!';
 }
 
 // Xử lý xóa user dành cho Admin
 if ($action == 'delete' && $_SESSION['user']['vai_tro'] == 'admin') {
     $del_id = $_GET['id'] ?? 0;
-    $_SESSION['all_users'] = array_values(array_filter($_SESSION['all_users'], function($u) use ($del_id) {
+    $users = array_values(array_filter($users, function($u) use ($del_id) {
         return $u['id'] != $del_id || $u['id'] == $_SESSION['user']['id'];
     }));
+    file_put_contents($file_json, json_encode($users, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
     header('Location: index.php?action=admin');
     exit();
 }
 
 // Đăng xuất
 if ($action == 'logout') {
-    unset($_SESSION['user']);
+    session_destroy();
     header('Location: dang_nhap.php');
     exit();
 }
@@ -56,7 +61,7 @@ if ($action == 'logout') {
 <?php if ($action == 'home'): ?>
     <div class="container" style="text-align: center;">
         <h2>Xin chào, <?php echo htmlspecialchars($_SESSION['user']['hovaten']); ?>! 👋</h2>
-        <p style="margin-bottom: 20px; color: #666;">Đăng nhập thành công (Không cần CSDL/File JSON).</p>
+        <p style="margin-bottom: 20px; color: #666;">Bạn đã đăng nhập thành công vào hệ thống.</p>
         
         <div style="display: flex; flex-direction: column; gap: 10px;">
             <a href="index.php?action=profile" class="btn">Cập nhật tài khoản</a>
@@ -108,7 +113,7 @@ if ($action == 'logout') {
                 <th>Vai Trò</th>
                 <th>Hành Động</th>
             </tr>
-            <?php foreach ($_SESSION['all_users'] as $u): ?>
+            <?php foreach ($users as $u): ?>
             <tr>
                 <td><?php echo $u['id']; ?></td>
                 <td><?php echo htmlspecialchars($u['hovaten']); ?></td>
