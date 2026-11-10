@@ -19,7 +19,8 @@ if ($trangThai == 1) {
 ?>
 
 <?php
-$trangThai = 2; 
+
+$trangThai = 1; 
 
 switch ($trangThai) {
     case 1:
