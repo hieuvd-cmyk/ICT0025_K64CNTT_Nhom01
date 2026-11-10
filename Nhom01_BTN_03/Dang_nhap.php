@@ -24,8 +24,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             if (isset($logged_in['trang_thai']) && $logged_in['trang_thai'] == 'khoa') {
                 $error = 'Tài khoản của bạn đã bị khóa!';
             } else {
-                $_SESSION['user'] = $logged_in;
-                $thanh_cong = true; // Kích hoạt hiển thị giao diện thành công như ảnh
+                $_SESSION['user'] = $logged_in; // Lưu session để sang trang chủ dùng tính năng
+                $thanh_cong = true; // Hiển thị giao diện giống ảnh
             }
         } else {
             $error = 'Email hoặc mật khẩu không chính xác!';
@@ -40,7 +40,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     <title>Đăng Nhập</title>
     <link rel="stylesheet" href="style.css">
     <style>
-        /* CSS bổ sung riêng cho bảng thông tin đăng nhập thành công giống hình */
         .info-table {
             width: 100%;
             margin: 15px 0 20px 0;
@@ -64,7 +63,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 <body>
     <div class="container">
         <?php if (!$thanh_cong): ?>
-            <!-- FORM ĐĂNG NHẬP BAN ĐẦU -->
             <h2>Đăng Nhập</h2>
             <?php if (!empty($error)) echo "<div class='alert alert-error'>$error</div>"; ?>
             
@@ -84,7 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             </div>
 
         <?php else: ?>
-            <!-- GIAO DIỆN HIỂN THỊ SAU KHI ĐĂNG NHẬP THÀNH CÔNG (GIỐNG ẢNH) -->
+            <!-- GIAO DIỆN HIỂN THỊ SAU KHI ĐĂNG NHẬP (GIỐNG ẢNH MẪU) -->
             <h2 style="margin-bottom: 5px;">Đăng nhập thành công</h2>
             <p style="text-align: center; color: #718096; font-size: 14px; margin-bottom: 15px;">Bạn đã nhập các thông tin sau:</p>
             
@@ -102,7 +100,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             <a href="dang_nhap.php" class="btn" style="margin-bottom: 15px;">Quay lại</a>
             
             <div class="switch-link" style="margin-top: 0;">
-                <a href="index.php">← Trang chủ</a>
+                <a href="index.php">← Trang chủ (Vào hệ thống đầy đủ tính năng)</a>
             </div>
         <?php endif; ?>
     </div>
