@@ -1,35 +1,30 @@
 <?php
-session_start();
-$file_json = 'users.json';
+require_once 'Khoi_tao.php';
+
+if (nguoi_dung_hien_tai()) {
+    header('Location: home.php');
+    exit;
+}
+
 $error = '';
+$email = '';
 
-if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $email = trim($_POST['email']);
-    $matkhau = $_POST['matkhau'];
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $email = strtolower(trim($_POST['email'] ?? ''));
+    $mat_khau = $_POST['mat_khau'] ?? '';
 
-    if (empty($email) || empty($matkhau)) {
-        $error = 'Vui lòng nhập đầy đủ email và mật khẩu!';
+    if (!kiem_tra_csrf()) {
+        $error = 'Phiên gửi biểu mẫu không hợp lệ. Vui lòng tải lại trang.';
     } else {
-        $users = [];
-        if (file_exists($file_json)) {
-            $users = json_decode(file_get_contents($file_json), true) ?? [];
-        }
-
-        $logged_in = null;
-        foreach ($users as $u) {
-            if ($u['email'] === $email && password_verify($matkhau, $u['matkhau'])) {
-                $logged_in = $u;
-                break;
+        foreach (doc_tai_khoan() as $user) {
+            if (($user['email'] ?? '') === $email && password_verify($mat_khau, $user['mat_khau'] ?? '')) {
+                session_regenerate_id(true);
+                $_SESSION['user_email'] = $email;
+                header('Location: home.php');
+                exit;
             }
         }
-
-        if ($logged_in) {
-            $_SESSION['user'] = $logged_in;
-            header('Location: index.php');
-            exit();
-        } else {
-            $error = 'Email hoặc mật khẩu không chính xác!';
-        }
+        $error = 'Email hoặc mật khẩu không chính xác.';
     }
 }
 ?>
@@ -37,28 +32,32 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <title>Đăng Nhập</title>
-    <link rel="stylesheet" href="style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập</title>
+    <link rel="stylesheet" href="Style.css">
 </head>
 <body>
-    <div class="container">
-        <h2>Đăng Nhập Hệ Thống</h2>
-        <?php if (!empty($error)) echo "<div class='alert alert-error'>$error</div>"; ?>
-        
-        <form action="" method="POST">
-            <div class="form-group">
-                <label>Địa chỉ Email</label>
-                <input type="email" name="email" required>
-            </div>
-            <div class="form-group">
-                <label>Mật khẩu</label>
-                <input type="password" name="matkhau" required>
-            </div>
-            <button type="submit" class="btn">Đăng Nhập</button>
-        </form>
-        <div class="switch-link">
-            Chưa có tài khoản? <a href="dang_ky.php">Đăng ký ngay</a>
-        </div>
-    </div>
+<main class="auth-card">
+    <div class="brand">FORM<span>.</span></div>
+    <h1>Chào mừng trở lại</h1>
+    <p class="sub-title">Đăng nhập để tiếp tục</p>
+
+    <?php if (isset($_GET['registered'])): ?>
+        <div class="alert success">Đăng ký thành công! Bạn có thể đăng nhập.</div>
+    <?php endif; ?>
+    <?php if ($error): ?><div class="alert error"><?= e($error) ?></div><?php endif; ?>
+
+    <form method="POST" action="">
+        <input type="hidden" name="csrf_token" value="<?= e(tao_csrf()) ?>">
+        <label>Email</label>
+        <input type="email" name="email" value="<?= e($email) ?>" placeholder="name@example.com" required>
+
+        <label>Mật khẩu</label>
+        <input type="password" name="mat_khau" placeholder="Nhập mật khẩu" required>
+
+        <button type="submit" class="btn">Đăng nhập</button>
+    </form>
+    <p class="switch">Chưa có tài khoản? <a href="Dang_ky.php">Đăng ký ngay</a></p>
+</main>
 </body>
 </html>
