@@ -1,120 +1,73 @@
-            color: #245b91;
-        }
+<?php
+require_once __DIR__ . '/DB.php';
 
-        .button.secondary:hover {
-            background: #dce8f4;
-        }
-
-        .note {
-            margin-top: 24px;
-            padding: 15px 18px;
-            border-left: 4px solid #4f8cbd;
-            border-radius: 8px;
-            background: #eaf2f9;
-            color: #4d6076;
-            font-size: 13px;
-        }
-
-        footer {
-            margin-top: 48px;
-            padding: 20px 10px;
-            border-top: 1px solid #e2e9f1;
-            color: #7b8999;
-            text-align: center;
-            font-size: 12px;
-        }
-
-        @media (max-width: 650px) {
-            .topbar {
-                padding: 14px 18px;
-            }
-
-            .topbar-inner {
-                align-items: flex-start;
-                flex-direction: column;
-            }
-
-            .nav-links {
-                width: 100%;
-                flex-wrap: wrap;
-            }
-
-            .page {
-                margin: 28px auto;
-            }
-
-            .hero {
-                padding: 30px 23px;
-            }
-
-            .actions {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+$totalMembers = 0;
+try {
+    $result = $conn->query('SELECT COUNT(*) AS total FROM thanh_vien');
+    $row = $result->fetch_assoc();
+    $totalMembers = (int)($row['total'] ?? 0);
+    $result->free();
+} catch (mysqli_sql_exception $e) {
+    error_log('Cannot count members: ' . $e->getMessage());
+}
+?>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trang chủ | Quản lý thành viên</title>
+    <link rel="stylesheet" href="Style.php">
 </head>
 <body>
-    <header class="topbar">
-        <div class="topbar-inner">
-            <a class="brand" href="Home.php">
-                <span class="brand-icon" aria-hidden="true">📚</span>
-                <span>Quản lý sách</span>
-            </a>
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" href="Home.php"><span class="brand-icon">👥</span> Quản lý thành viên</a>
+        <nav class="nav-links" aria-label="Điều hướng chính">
+            <a class="active" href="Home.php">Trang chủ</a>
+            <a href="add.php">Thêm thành viên</a>
+            <a href="List.php">Danh sách</a>
+        </nav>
+    </div>
+</header>
 
-            <nav class="nav-links" aria-label="Điều hướng chính">
-                <a href="Home.php">Trang chủ</a>
-                <a href="add.php">Thêm sách</a>
-                <a href="List.php">Danh sách sách</a>
-            </nav>
+<main class="page">
+    <section class="hero">
+        <span class="eyebrow">BÀI TẬP NHÓM 05</span>
+        <h1>Hệ thống quản lý thành viên</h1>
+        <p>Quản lý thông tin thành viên đơn giản bằng PHP và MySQL.</p>
+        <div class="hero-actions">
+            <a class="btn btn-light" href="add.php">＋ Thêm thành viên mới</a>
+            <a class="btn btn-outline" href="List.php">Xem danh sách thành viên</a>
         </div>
-    </header>
+    </section>
 
-    <main class="page">
-        <section class="hero">
-            <span class="eyebrow">BÀI TẬP NHÓM 05 · PHP &amp; MYSQL</span>
-            <h1>Hệ thống quản lý sách</h1>
-            <p>
-                Chào mừng bạn đến với hệ thống quản lý sách. Bạn có thể thêm sách mới
-                và xem danh sách sách đã được lưu trong cơ sở dữ liệu.
-            </p>
-        </section>
-
-        <section aria-labelledby="actions-title">
-            <div class="section-heading">
-                <h2 id="actions-title">Chức năng chính</h2>
+    <section class="content-section">
+        <div class="section-heading">
+            <div>
+                <h2>Chức năng chính</h2>
                 <p>Chọn chức năng bạn muốn thực hiện.</p>
             </div>
-
-            <div class="actions">
-                <article class="action-card">
-                    <div class="action-icon" aria-hidden="true">＋</div>
-                    <h3>Thêm sách mới</h3>
-                    <p>
-                        Nhập thông tin sách vào biểu mẫu và lưu dữ liệu vào cơ sở dữ liệu.
-                    </p>
-                    <a class="button" href="add.php">Mở biểu mẫu thêm sách</a>
-                </article>
-
-                <article class="action-card">
-                    <div class="action-icon" aria-hidden="true">▤</div>
-                    <h3>Danh sách sách</h3>
-                    <p>
-                        Xem các sách đã được lưu và kiểm tra thông tin trong hệ thống.
-                    </p>
-                    <a class="button secondary" href="List.php">Xem danh sách sách</a>
-                </article>
-            </div>
-        </section>
-
-        <div class="note">
-            <strong>Lưu ý:</strong> Các chức năng thêm và xem sách sẽ hoạt động khi
-            những tệp <code>add.php</code>, <code>List.php</code> và kết nối cơ sở dữ liệu
-            <code>DB.php</code> được hoàn thiện.
+            <div class="count-card"><strong><?= number_format($totalMembers) ?></strong><span>Thành viên hiện có</span></div>
         </div>
 
-        <footer>
-            Bài tập nhóm 05 · Lập trình ứng dụng Web · Hệ thống quản lý sách
-        </footer>
-    </main>
+        <div class="feature-grid">
+            <a class="feature-card" href="add.php">
+                <span class="feature-icon">＋</span>
+                <h3>Thêm thành viên</h3>
+                <p>Nhập họ tên, email và số điện thoại để thêm thành viên mới.</p>
+                <span class="feature-link">Mở biểu mẫu →</span>
+            </a>
+            <a class="feature-card" href="List.php">
+                <span class="feature-icon">☷</span>
+                <h3>Danh sách thành viên</h3>
+                <p>Xem danh sách thành viên đã được lưu trong cơ sở dữ liệu.</p>
+                <span class="feature-link">Xem danh sách →</span>
+            </a>
+        </div>
+    </section>
+</main>
+
+<footer class="footer">Bài tập nhóm 05 · Lập trình ứng dụng Web</footer>
 </body>
 </html>
