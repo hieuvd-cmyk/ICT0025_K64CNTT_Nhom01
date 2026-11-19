@@ -25,7 +25,7 @@ require_once "DB.php";
         <label>Mật khẩu:</label>
         <input type="password" name="matkhau" required>
 
-        <button type="submit" class="btn-save">
+        <button type="submit" class="btn-add">
             Thêm
         </button>
 
