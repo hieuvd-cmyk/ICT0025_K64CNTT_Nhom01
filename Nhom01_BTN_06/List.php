@@ -1,4 +1,3 @@
-
 <?php
 require_once "DB.php";
 
@@ -21,14 +20,15 @@ $result = $conn->query($sql);
 <div class="container">
     <h2>QUẢN LÝ NGƯỜI DÙNG</h2>
     <div style="text-align: right; margin-bottom: 20px;">
-    <a href="add.php" class="btn-add">
-        + Thêm người dùng
-    </a>
-</div>
+        <a href="add.php" class="btn-add">
+            + Thêm người dùng
+        </a>
+    </div>
 
     <table>
         <thead>
             <tr>
+                <th>STT</th>
                 <th>ID</th>
                 <th>Họ tên</th>
                 <th>Email</th>
@@ -39,8 +39,13 @@ $result = $conn->query($sql);
 
         <tbody>
         <?php if ($result && $result->num_rows > 0): ?>
+            <?php $stt = 1; ?>
             <?php while ($row = $result->fetch_assoc()): ?>
                 <tr>
+                    <td>
+                        <?= $stt++ ?>
+                    </td>
+
                     <td>
                         <?= (int)$row['nguoidung_id'] ?>
                     </td>
@@ -59,11 +64,11 @@ $result = $conn->query($sql);
 
                     <td>
                         <a class="btn-edit"
-                           href="edit.php?id=<?= (int)$row['nguoidung_id'] ?>">
+                           href="Edit.php?id=<?= (int)$row['nguoidung_id'] ?>">
                             Sửa
                         </a>
 
-                        <form action="delete.php"
+                        <form action="Delete.php"
                               method="POST"
                               class="delete-form"
                               onsubmit="return confirm('Bạn có chắc chắn muốn xóa người dùng này không?');">
@@ -81,7 +86,7 @@ $result = $conn->query($sql);
             <?php endwhile; ?>
         <?php else: ?>
             <tr>
-                <td colspan="5">Chưa có người dùng nào.</td>
+                <td colspan="6">Chưa có người dùng nào.</td>
             </tr>
         <?php endif; ?>
         </tbody>
