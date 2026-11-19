@@ -1,4 +1,3 @@
-
 <?php
 require_once "DB.php";
 
@@ -38,7 +37,7 @@ if (!$user) {
 <div class="container">
     <h2>SỬA THÔNG TIN NGƯỜI DÙNG</h2>
 
-    <form action="update.php" method="POST">
+    <form action="Update.php" method="POST">
 
         <input type="hidden"
                name="id"
