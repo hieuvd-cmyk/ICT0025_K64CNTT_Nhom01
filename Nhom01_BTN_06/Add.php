@@ -7,14 +7,14 @@ require_once "DB.php";
 <head>
     <meta charset="UTF-8">
     <title>Thêm người dùng</title>
-    <link rel="stylesheet" href="Style.php">
+    <link rel="stylesheet" href="Style.css">
 </head>
 <body>
 
 <div class="form-container">
     <h2>THÊM NGƯỜI DÙNG</h2>
 
-    <form action="insert.php" method="POST">
+    <form action="Insert.php" method="POST">
 
         <label>Họ tên:</label>
         <input type="text" name="hoten" required>
