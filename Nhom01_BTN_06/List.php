@@ -20,6 +20,11 @@ $result = $conn->query($sql);
 
 <div class="container">
     <h2>QUẢN LÝ NGƯỜI DÙNG</h2>
+    <div style="text-align: right; margin-bottom: 20px;">
+    <a href="add.php" class="btn-add">
+        + Thêm người dùng
+    </a>
+</div>
 
     <table>
         <thead>
