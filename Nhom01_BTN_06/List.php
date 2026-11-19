@@ -4,7 +4,7 @@ require_once "DB.php";
 
 $sql = "SELECT nguoidung_id, hoten, email, ngaytao
         FROM nguoidung
-        ORDER BY nguoidung_id DESC";
+        ORDER BY nguoidung_id ASC";
 
 $result = $conn->query($sql);
 ?>
