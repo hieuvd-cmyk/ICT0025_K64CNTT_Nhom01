@@ -1,0 +1,22 @@
+@startuml
+title ACTIVITY - THEM CONG VIEC
+
+start
+:Nguoi dung mo form them cong viec;
+
+repeat
+    :Nhap tieu de, mo ta, uu tien,\ntrang thai, ngay bat dau, han, du an;
+    backward :Thong bao loi, yeu cau nhap lai;
+repeat while (Du lieu hop le?) is (Khong) not (Co)
+
+:Gui yeu cau luu cong viec;
+:Kiem tra rang buoc va INSERT\nvao bang congviec;
+
+if (Luu thanh cong?) then (Co)
+    :Thong bao thanh cong, hien cong viec moi;
+else (Khong)
+    :Thong bao khong the luu;
+endif
+
+stop
+@enduml

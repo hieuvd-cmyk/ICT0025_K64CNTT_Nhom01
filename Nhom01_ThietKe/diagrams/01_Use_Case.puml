@@ -1,0 +1,24 @@
+@startuml
+left to right direction
+title USE CASE - HE THONG QUAN LY CONG VIEC CA NHAN
+
+actor "Nguoi dung" as User
+
+rectangle "He thong quan ly cong viec ca nhan" {
+    usecase "Dang ky / Dang nhap" as UC1
+    usecase "Quan ly du an" as UC2
+    usecase "Quan ly cong viec" as UC3
+    usecase "Gan / go nhan" as UC4
+    usecase "Thiet lap nhac nho" as UC5
+    usecase "Theo doi trang thai" as UC6
+    usecase "Xem danh sach / loc cong viec" as UC7
+}
+
+User --> UC1
+User --> UC2
+User --> UC3
+User --> UC4
+User --> UC5
+User --> UC6
+User --> UC7
+@enduml

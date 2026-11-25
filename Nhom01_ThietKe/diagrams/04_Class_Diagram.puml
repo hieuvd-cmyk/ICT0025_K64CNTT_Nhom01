@@ -1,0 +1,70 @@
+@startuml
+title CLASS DIAGRAM - CAC LOP CHINH
+
+class NguoiDung {
+    + nguoidung_id: int
+    + hoten: varchar
+    + email: varchar
+    + matkhau: varchar
+    + dangKy()
+    + dangNhap()
+    + capNhatThongTin()
+}
+
+class DuAn {
+    + duan_id: int
+    + nguoidung_id: int
+    + tenduan: varchar
+    + mota: text
+    + taoDuAn()
+    + capNhatDuAn()
+}
+
+class Nhan {
+    + nhan_id: int
+    + nguoidung_id: int
+    + tennhan: varchar
+    + mau: varchar?
+    + taoNhan()
+    + ganNhan()
+}
+
+class CongViec {
+    + congviec_id: int
+    + nguoidung_id: int
+    + duan_id: int?
+    + tieude: varchar
+    + mucuutien: enum
+    + trangthai: enum
+    + ngaybatdau: datetime?
+    + hanhoanthanh: datetime?
+    + them()
+    + capNhat()
+    + doiTrangThai()
+    + xoa()
+}
+
+class NhacNho {
+    + nhacnho_id: int
+    + congviec_id: int
+    + thoigian_nhac: datetime
+    + trangthai: enum
+    + taoNhacNho()
+    + huyNhacNho()
+}
+
+class CongViec_Nhan {
+    + congviec_id: int
+    + nhan_id: int
+    + gan()
+    + go()
+}
+
+NguoiDung "1" --> "0..*" DuAn
+NguoiDung "1" --> "0..*" CongViec
+NguoiDung "1" --> "0..*" Nhan
+DuAn "0..1" --> "0..*" CongViec
+CongViec "1" --> "0..*" NhacNho
+CongViec "1" --> "0..*" CongViec_Nhan
+Nhan "1" --> "0..*" CongViec_Nhan
+@enduml

@@ -1,0 +1,19 @@
+@startuml
+title SEQUENCE - THEM CONG VIEC
+
+actor "Nguoi dung" as User
+participant "Giao dien (Browser)" as UI
+participant "Xu ly PHP\n(TaskController)" as Ctrl
+participant "Task Model" as Model
+database "MySQL\ncongviec" as DB
+
+User -> UI : 1. Nhap thong tin, bam Luu
+UI -> Ctrl : 2. POST /tasks
+Ctrl -> Ctrl : 3. Kiem tra du lieu
+Ctrl -> Model : 4. create(data)
+Model -> DB : 5. INSERT INTO congviec
+DB --> Model : 6. Ket qua INSERT
+Model --> Ctrl : 7. Tra ve ket qua
+Ctrl --> UI : 8. Thong bao thanh cong/loi
+UI --> User : 9. Hien thi ket qua
+@enduml

@@ -1,0 +1,13 @@
+@startuml
+left to right direction
+title DEPLOYMENT - MOI TRUONG TRIEN KHAI
+
+node "<<device>>\nMay nguoi dung\nTrinh duyet Web" as Client
+
+node "<<server>>\nWeb Server (Apache)\nPHP Application\nGiao dien + xu ly nghiep vu" as WebServer
+
+database "<<database server>>\nMySQL Server\nCSDL quanly_congviec" as DBServer
+
+Client --> WebServer : HTTPS / HTTP\nRequest - Response
+WebServer --> DBServer : SQL qua ket noi MySQL
+@enduml
