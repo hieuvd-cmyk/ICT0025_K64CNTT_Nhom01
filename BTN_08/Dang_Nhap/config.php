@@ -1,5 +1,5 @@
 <?php
-// Sao chép thành config.php. Cấu hình dưới đây theo ảnh phpMyAdmin của bạn.
+// Sao chép thành config.php. Cấu hình dưới đây theo ảnh phpMyAdmin.
 return [
     'host' => '127.0.0.1',
     'port' => '3306',
