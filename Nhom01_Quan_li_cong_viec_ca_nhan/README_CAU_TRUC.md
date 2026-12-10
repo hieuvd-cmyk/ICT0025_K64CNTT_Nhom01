@@ -33,3 +33,12 @@ Dự án vẫn chạy qua `public/index.php`; các chức năng hiện có đư�
 ## Chạy dự án
 
 Giữ nguyên cấu hình CSDL trong `config/config.php`, import `database/quanly_congviec.sql`, sau đó cấu hình web server trỏ document root vào thư mục `public`.
+
+## Mô-đun A6 được bổ sung
+
+- `app/actions/projects.php`: CRUD dự án (`duan`).
+- `app/actions/labels.php`: CRUD nhãn (`nhan`).
+- `app/actions/task_labels.php`: gắn/bỏ nhãn cho công việc qua `congviec_nhan`, có transaction và kiểm tra quyền sở hữu.
+- `app/views/projects/`, `app/views/labels/`, `app/views/task_labels/`: giao diện các mô-đun A6.
+- `database/a6_schema.sql`: bản schema nhóm cung cấp; import một lần vào `quanly_congviec` sau khi sao lưu.
+- Tài khoản đăng nhập hiện tại được ánh xạ sang `nguoidung` theo email trong giai đoạn chuyển tiếp.
