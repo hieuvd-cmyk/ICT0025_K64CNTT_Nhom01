@@ -20,6 +20,11 @@ $viewMap = [
     'import' => __DIR__ . '/views/tasks/import.php',
     'users' => __DIR__ . '/views/admin/users.php',
     'tasks' => __DIR__ . '/views/tasks/index.php',
+    'projects' => __DIR__ . '/views/projects/index.php',
+    'project_form' => __DIR__ . '/views/projects/form.php',
+    'labels' => __DIR__ . '/views/labels/index.php',
+    'label_form' => __DIR__ . '/views/labels/form.php',
+    'task_labels' => __DIR__ . '/views/task_labels/index.php',
 ];
 
 if (!isset($viewMap[$page])) {

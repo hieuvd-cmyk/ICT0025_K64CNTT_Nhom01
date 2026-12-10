@@ -46,3 +46,6 @@ function write_log(string $event, string $detail = ''): void {
     $line = sprintf("[%s] [%s] [%s] %s %s\n", date('Y-m-d H:i:s'), $ip, $actor, $event, $detail);
     file_put_contents($logDir . '/activity.log', $line, FILE_APPEND | LOCK_EX);
 }
+
+// Hàm dùng chung cho các mô-đun A6.
+require_once __DIR__ . '/a6_helper.php';
