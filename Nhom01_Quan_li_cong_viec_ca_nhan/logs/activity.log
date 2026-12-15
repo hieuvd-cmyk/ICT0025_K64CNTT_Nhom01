@@ -1,0 +1,11 @@
+[2026-12-15 08:52:37] [::1] [admin@example.com (#1)] LOGOUT Đăng xuất
+[2026-12-15 08:52:51] [::1] [Guest] LOGIN_FAIL sfjd@gmail.com
+[2026-12-15 08:52:57] [::1] [Guest] LOGIN_FAIL sfjd@gmail.com
+[2026-12-15 08:53:00] [::1] [admin@example.com (#1)] LOGIN Đăng nhập thành công
+[2026-12-15 08:53:03] [::1] [admin@example.com (#1)] LOGOUT Đăng xuất
+[2026-12-15 08:53:35] [::1] [Guest] REGISTER ksfis@gmail.com
+[2026-12-15 08:53:38] [::1] [admin@example.com (#1)] LOGIN Đăng nhập thành công
+[2026-12-15 08:53:40] [::1] [admin@example.com (#1)] LOGOUT Đăng xuất
+[2026-12-15 08:53:49] [::1] [admin@example.com (#1)] LOGIN Đăng nhập thành công
+[2026-12-15 08:54:00] [::1] [admin@example.com (#1)] LOGOUT Đăng xuất
+[2026-12-15 08:54:07] [::1] [ksfis@gmail.com (#5)] LOGIN Đăng nhập thành công

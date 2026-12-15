@@ -1,11 +1,10 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/../app/init.php';
+$db = require dirname(__DIR__) . '/app/bootstrap.php';
 
-$page = $_GET['page'] ?? (user() ? 'tasks' : 'login');
-$action = $_POST['action'] ?? '';
+$router = new \App\Core\Router();
+$registerWebRoutes = require dirname(__DIR__) . '/routes/web.php';
+$registerWebRoutes($router);
 
-require_once __DIR__ . '/../app/actions.php';
-require_once __DIR__ . '/../app/layout.php';
-include __DIR__ . '/../app/views.php';
+$router->dispatchWeb($db);

@@ -1,0 +1,4 @@
+Options -Indexes
+RewriteEngine On
+# REST API: /api/tasks và /api/tasks/{id}
+RewriteRule ^api/?(.*)$ api.php?path=$1 [QSA,L]

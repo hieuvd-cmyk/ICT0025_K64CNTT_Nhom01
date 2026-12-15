@@ -1,17 +1,62 @@
 <?php
-require_once __DIR__ . '/../a6_helper.php';
-if (!a6_schema_ready($pdo)) { a6_module_unavailable('Quản lý nhãn', $flash); return; }
-$ownerId = a6_current_user_id($pdo);
-if (!$ownerId) { a6_module_unavailable('Quản lý nhãn', 'Không xác định được tài khoản A6.'); return; }
-$st = $pdo->prepare("SELECT n.nhan_id, n.tennhan, n.mau, COUNT(cn.congviec_id) AS usage_count FROM nhan n LEFT JOIN congviec_nhan cn ON cn.nhan_id = n.nhan_id WHERE n.nguoidung_id = ? GROUP BY n.nhan_id ORDER BY n.tennhan");
-$st->execute([$ownerId]); $labels = $st->fetchAll();
-layout_start('Quản lý nhãn', $flash); ?>
-<section class="a6-page-head"><div><p class="a6-eyebrow">ORGANIZATION · A6</p><h1>Quản lý nhãn</h1><p class="muted">Tạo nhãn màu để phân loại và tìm công việc nhanh hơn.</p></div><a class="btn primary" href="?page=label_form">＋ Tạo nhãn</a></section>
-<section class="a6-label-summary card"><div><span class="a6-summary-icon">⌁</span><div><strong><?= e(count($labels)) ?> nhãn</strong><small>Trong không gian cá nhân của bạn</small></div></div><a class="btn light" href="?page=task_labels">Gắn nhãn cho công việc →</a></section>
-<?php if (!$labels): ?><section class="a6-empty-state card"><div class="a6-empty-icon">⌁</div><h2>Chưa có nhãn nào</h2><p class="muted">Tạo nhãn đầu tiên để phân loại công việc theo chủ đề hoặc mức độ.</p><a class="btn primary" href="?page=label_form">＋ Tạo nhãn đầu tiên</a></section><?php else: ?>
-<section class="a6-label-grid">
-<?php foreach ($labels as $label): $color = preg_match('/^#[0-9A-Fa-f]{6}$/', (string)$label['mau']) ? $label['mau'] : '#6366F1'; ?>
-<article class="a6-label-card"><div class="a6-label-card-head"><span class="a6-label-color" style="--label-color:<?= e($color) ?>"></span><span class="a6-label-count"><?= e((int)$label['usage_count']) ?> công việc</span></div><div class="a6-label-chip" style="--label-color:<?= e($color) ?>"><span></span><?= e($label['tennhan']) ?></div><div class="a6-card-actions"><a class="btn light" href="?page=label_form&id=<?= e($label['nhan_id']) ?>">Chỉnh sửa</a><form method="post" onsubmit="return confirm('Xóa nhãn này? Các liên kết nhãn với công việc cũng sẽ bị xóa.');"><input type="hidden" name="csrf" value="<?= e(csrf()) ?>"><input type="hidden" name="nhan_id" value="<?= e($label['nhan_id']) ?>"><button class="btn danger" name="action" value="delete_label">Xóa</button></form></div></article>
-<?php endforeach; ?>
-</section><?php endif; ?>
-<?php layout_end(); ?>
+use App\Core\Helpers;
+$e = static fn($v) => Helpers::e($v);
+?>
+<section class="hero">
+    <div>
+        <h1>Quản lý nhãn</h1>
+        <p class="muted">Tạo nhãn màu để phân loại và tìm công việc nhanh hơn.</p>
+    </div>
+    <div class="hero-actions">
+        <a class="btn light" href="?page=task_labels">Gắn nhãn công việc</a>
+        <a class="btn primary" href="?page=label_form">＋ Tạo nhãn</a>
+    </div>
+</section>
+
+<section class="card">
+    <?php if (!$labels): ?>
+        <div class="empty">
+            <h3>Chưa có nhãn nào</h3>
+            <p>Tạo nhãn đầu tiên để phân loại công việc theo chủ đề hoặc mức độ.</p>
+            <a class="btn primary" href="?page=label_form">＋ Tạo nhãn đầu tiên</a>
+        </div>
+    <?php else: ?>
+        <div class="tablewrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nhãn</th>
+                        <th>Mã màu</th>
+                        <?php if ($isAdmin): ?><th>Người tạo</th><?php endif; ?>
+                        <th>Số công việc</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                <?php foreach ($labels as $label):
+                    $color = preg_match('/^#[0-9A-Fa-f]{6}$/', (string)$label['color']) ? $label['color'] : '#6366F1';
+                ?>
+                    <tr>
+                        <td>
+                            <span class="pill" style="background:<?= $e($color) ?>20;color:<?= $e($color) ?>;border:1px solid <?= $e($color) ?>55;font-weight:650;">
+                                ● <?= $e($label['name']) ?>
+                            </span>
+                        </td>
+                        <td><code><?= $e($color) ?></code></td>
+                        <?php if ($isAdmin): ?><td><?= $e($label['owner']) ?></td><?php endif; ?>
+                        <td><?= $e((int)$label['usage_count']) ?> công việc</td>
+                        <td class="actions">
+                            <a class="btn tiny light" href="?page=label_form&id=<?= $e($label['id']) ?>">Sửa</a>
+                            <form method="post" onsubmit="return confirm('Xóa nhãn này? Các liên kết nhãn với công việc cũng sẽ bị xóa.');">
+                                <input type="hidden" name="csrf" value="<?= $e($csrf) ?>">
+                                <input type="hidden" name="id" value="<?= $e($label['id']) ?>">
+                                <button class="btn tiny danger" name="action" value="delete_label">Xóa</button>
+                            </form>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
+</section>

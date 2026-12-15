@@ -1,4 +1,3 @@
-
 (function () {
   function showToast(message, type) {
     const container = document.getElementById('toast-container');
@@ -27,14 +26,6 @@
     return data;
   }
 
-  function updateNavReminderCount(count) {
-    const badge = document.querySelector('[data-reminder-count]');
-    if (!badge) return;
-    const n = Number(count) || 0;
-    badge.textContent = String(n);
-    badge.classList.toggle('hidden', n <= 0);
-  }
-
   function bindReminderButtons() {
     document.querySelectorAll('.reminder-status-btn').forEach((btn) => {
       btn.addEventListener('click', async () => {
@@ -49,7 +40,6 @@
             status: nextStatus,
             csrf,
           });
-          updateNavReminderCount(data.pending_count);
           const row = btn.closest('[data-reminder-row]');
           const badge = row ? row.querySelector('[data-reminder-badge]') : null;
           if (badge) {
@@ -70,6 +60,6 @@
     });
   }
 
-  window.TaskFlowAjax = { postAjax, showToast, updateNavReminderCount };
+  window.TaskFlowAjax = { postAjax, showToast };
   document.addEventListener('DOMContentLoaded', bindReminderButtons);
 })();

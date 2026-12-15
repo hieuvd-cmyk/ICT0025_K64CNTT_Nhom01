@@ -1,0 +1,61 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Core;
+
+final class Helpers
+{
+    public static function e(mixed $value): string
+    {
+        return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    }
+
+    public static function csrf(): string
+    {
+        if (empty($_SESSION['csrf'])) {
+            $_SESSION['csrf'] = bin2hex(random_bytes(32));
+        }
+        return $_SESSION['csrf'];
+    }
+
+    public static function verifyCsrf(?string $token = null): bool
+    {
+        $provided = $token ?? ($_POST['csrf'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
+        return $provided !== '' && hash_equals($_SESSION['csrf'] ?? '', (string)$provided);
+    }
+
+    public static function user(): ?array
+    {
+        return $_SESSION['user'] ?? null;
+    }
+
+    public static function isAdmin(): bool
+    {
+        return (self::user()['role'] ?? '') === 'admin';
+    }
+
+    public static function flash(string $message): void
+    {
+        $_SESSION['flash'] = $message;
+    }
+
+    public static function pullFlash(): string
+    {
+        $msg = (string)($_SESSION['flash'] ?? '');
+        unset($_SESSION['flash']);
+        return $msg;
+    }
+
+    public static function log(string $event, string $detail = ''): void
+    {
+        $logDir = dirname(__DIR__, 2) . '/logs';
+        if (!is_dir($logDir)) {
+            mkdir($logDir, 0755, true);
+        }
+        $u = self::user();
+        $actor = $u ? ($u['email'] . ' (#' . $u['id'] . ')') : 'Guest';
+        $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+        $line = sprintf("[%s] [%s] [%s] %s %s\n", date('Y-m-d H:i:s'), $ip, $actor, $event, $detail);
+        file_put_contents($logDir . '/activity.log', $line, FILE_APPEND | LOCK_EX);
+    }
+}
