@@ -2,12 +2,14 @@
 use App\Core\Helpers;
 $e = static fn($v) => Helpers::e($v);
 $activePage = (string)($_GET['page'] ?? ($currentUser ? 'dashboard' : 'login'));
+$csrfToken = (string)($csrf ?? Helpers::csrf());
 ?>
 <!doctype html>
 <html lang="vi">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="<?= $e($csrfToken) ?>">
     <title><?= $e($title ?? 'TaskFlow') ?> · TaskFlow</title>
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/dashboard.css">
@@ -37,7 +39,7 @@ $activePage = (string)($_GET['page'] ?? ($currentUser ? 'dashboard' : 'login'));
             <?= $e($currentUser['name']) ?> · <?= $e($currentUser['role']) ?>
         </span>
         <form method="post" class="logout">
-            <input type="hidden" name="csrf" value="<?= $e($csrf) ?>">
+            <input type="hidden" name="csrf" value="<?= $e($csrfToken) ?>">
             <button name="action" value="logout" class="btn light">Đăng xuất</button>
         </form>
     <?php endif; ?>
@@ -54,5 +56,7 @@ $activePage = (string)($_GET['page'] ?? ($currentUser ? 'dashboard' : 'login'));
 <div id="toast-container" class="toast-container"></div>
 <footer>TaskFlow MVC · Quản lý công việc cá nhân</footer>
 <script src="assets/js/main.js"></script>
+<script src="assets/js/ajax.js"></script>
+<script src="assets/js/task-ajax.js"></script>
 </body>
 </html>

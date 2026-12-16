@@ -69,49 +69,43 @@
     });
   }
 
-  // Tự động kiểm tra và bật thông báo khi tới giờ nhắc nhở
-  function checkDueReminders() {
-    const now = Date.now();
-    document.querySelectorAll('.reminder-status-btn').forEach((btn) => {
-      const id = btn.dataset.id;
-      const card = btn.parentElement;
-      if (!id || !card || sessionStorage.getItem('notified_rem_' + id)) return;
+  async function checkDueReminders() {
+    const meta = document.querySelector('meta[name="csrf-token"]');
+    const fallback = document.querySelector('[data-csrf], input[name="csrf"]');
+    const csrf = meta ? meta.content : (fallback ? (fallback.dataset.csrf || fallback.value) : '');
+    if (!csrf) return;
 
-      const text = card.textContent || '';
-      const match = text.match(/(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2})/);
-      if (!match) return;
-
-      const targetTime = new Date(
-        Number(match[3]),
-        Number(match[2]) - 1,
-        Number(match[1]),
-        Number(match[4]),
-        Number(match[5]),
-        0
-      ).getTime();
-
-      if (now >= targetTime) {
-        sessionStorage.setItem('notified_rem_' + id, '1');
-        const titleEl = card.querySelector('strong, b, h3, h4, div');
-        const title = titleEl ? titleEl.textContent.trim() : 'Công việc sắp đến hạn';
-        showToast('⏰ Đến giờ nhắc nhở: ' + title + ' (' + match[4] + ':' + match[5] + ')', 'warning');
-
-        // Đổi nhãn "Lúc: ..." sang màu đỏ "Đã đến giờ: ..." ngay trên giao diện
-        card.querySelectorAll('div, span, small, p').forEach((el) => {
-          if (el.children.length === 0 && el.textContent.includes('Lúc:')) {
-            el.textContent = el.textContent.replace('Lúc:', 'Đã đến giờ:');
-            el.style.color = '#dc2626';
-            el.style.fontWeight = '600';
+    try {
+      const data = await postAjax({
+        action: 'ajax_due_notify',
+        csrf,
+      });
+      if (Array.isArray(data.sent)) {
+        data.sent.forEach((item) => {
+          showToast('📧 Đã gửi nhắc nhở "' + item.title + '" về ' + item.email, 'success');
+          const btn = document.querySelector('.reminder-status-btn[data-id="' + item.id + '"]');
+          if (btn) {
+            const row = btn.closest('[data-reminder-row]');
+            const badge = row ? row.querySelector('[data-reminder-badge]') : null;
+            if (badge) {
+              badge.textContent = 'Đã nhắc';
+              badge.className = 'pill low';
+              row.querySelectorAll('.reminder-status-btn').forEach((b) => b.remove());
+            } else if (row) {
+              row.remove();
+            }
           }
         });
       }
-    });
+    } catch (_) {
+      // Bỏ qua khi đang ở trang đăng nhập/đăng ký
+    }
   }
 
   window.TaskFlowAjax = { postAjax, showToast };
   document.addEventListener('DOMContentLoaded', () => {
     bindReminderButtons();
     checkDueReminders();
-    setInterval(checkDueReminders, 10000);
+    setInterval(checkDueReminders, 20000);
   });
 })();

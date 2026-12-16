@@ -28,8 +28,14 @@ final class User extends Model
     public function all(): array
     {
         $st = $this->db->query(
-            'SELECT u.id, u.full_name, u.email, u.avatar, r.name AS role, u.created_at
-             FROM users u JOIN roles r ON r.id = u.role_id ORDER BY u.id ASC'
+            "SELECT u.id, u.full_name, u.email, u.avatar, r.name AS role, u.created_at,
+                    COUNT(t.id) AS total_tasks,
+                    SUM(CASE WHEN t.status = 'Hoàn thành' THEN 1 ELSE 0 END) AS done_tasks
+             FROM users u
+             JOIN roles r ON r.id = u.role_id
+             LEFT JOIN tasks t ON t.user_id = u.id
+             GROUP BY u.id, u.full_name, u.email, u.avatar, r.name, u.created_at
+             ORDER BY u.id ASC"
         );
         return $st->fetchAll();
     }
@@ -47,5 +53,30 @@ final class User extends Model
     {
         $st = $this->db->prepare('UPDATE users SET avatar = ? WHERE id = ?');
         return $st->execute([$filename, $userId]);
+    }
+
+    public function updateRoleByName(int $userId, string $roleName): bool
+    {
+        $stRole = $this->db->prepare('SELECT id FROM roles WHERE name = ? LIMIT 1');
+        $stRole->execute([$roleName]);
+        $roleId = $stRole->fetchColumn();
+        if (!$roleId) {
+            return false;
+        }
+
+        $st = $this->db->prepare('UPDATE users SET role_id = ? WHERE id = ?');
+        return $st->execute([(int)$roleId, $userId]);
+    }
+
+    public function resetPassword(int $userId, string $newPassword): bool
+    {
+        $st = $this->db->prepare('UPDATE users SET password_hash = ? WHERE id = ?');
+        return $st->execute([password_hash($newPassword, PASSWORD_DEFAULT), $userId]);
+    }
+
+    public function delete(int $userId): bool
+    {
+        $st = $this->db->prepare('DELETE FROM users WHERE id = ?');
+        return $st->execute([$userId]);
     }
 }

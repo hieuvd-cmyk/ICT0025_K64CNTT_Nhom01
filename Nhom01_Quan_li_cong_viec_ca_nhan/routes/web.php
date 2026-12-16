@@ -52,6 +52,7 @@ return static function (Router $router): void {
     $router->post('save_reminder', [ReminderController::class, 'save']);
     $router->post('delete_reminder', [ReminderController::class, 'delete']);
     $router->post('ajax_reminder_status', [ReminderController::class, 'ajaxStatus']);
+    $router->post('ajax_due_notify', [ReminderController::class, 'ajaxDueNotify']);
 
     // Profile
     $router->get('profile', [ProfileController::class, 'index']);
@@ -59,5 +60,9 @@ return static function (Router $router): void {
 
     // Admin
     $router->get('users', [AdminController::class, 'users']);
+    $router->post('admin_toggle_role', [AdminController::class, 'toggleRole']);
+    $router->post('admin_reset_password', [AdminController::class, 'resetPassword']);
+    $router->post('admin_delete_user', [AdminController::class, 'deleteUser']);
     $router->get('logs', [AdminController::class, 'logs']);
+
 };
