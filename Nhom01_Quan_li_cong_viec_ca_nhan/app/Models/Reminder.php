@@ -61,11 +61,15 @@ final class Reminder extends Model
         return $st->fetch() ?: null;
     }
 
+    /**
+     * Lấy nhắc nhở mới nhất của công việc, kể cả đã nhắc hoặc đã hủy,
+     * để người dùng có thể quản lý lại nhắc nhở trong biểu mẫu sửa công việc.
+     */
     public function forTask(int $taskId, int $userId, bool $isAdmin = false): ?array
     {
-        $sql = "SELECT * FROM reminders WHERE task_id = ? AND status = 'Chưa nhắc'"
+        $sql = 'SELECT * FROM reminders WHERE task_id = ?'
             . ($isAdmin ? '' : ' AND user_id = ?')
-            . ' ORDER BY remind_at ASC, id DESC LIMIT 1';
+            . ' ORDER BY id DESC LIMIT 1';
         $st = $this->db->prepare($sql);
         $st->execute($isAdmin ? [$taskId] : [$taskId, $userId]);
         return $st->fetch() ?: null;

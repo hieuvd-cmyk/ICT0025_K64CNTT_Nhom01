@@ -10,27 +10,43 @@ $isActive = static fn(array $pages): bool => in_array($activePage, $pages, true)
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf-token" content="<?= $e($csrfToken) ?>"><meta name="theme-color" content="#f7f8fc">
 <title><?= $e($title ?? 'TaskFlow') ?> · TaskFlow</title>
-<link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/dashboard.css"><link rel="stylesheet" href="assets/css/modern.css">
+<link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/dashboard.css"><link rel="stylesheet" href="assets/css/modern.css?v=admin-management-1">
 </head><body>
 <?php if ($currentUser): ?>
 <div class="app-shell"><aside class="sidebar" id="app-sidebar">
 <a class="brand brand-mark" href="?page=dashboard"><span class="brand-icon">✓</span><span>TaskFlow<small>PERSONAL WORKSPACE</small></span></a>
+<?php if ($isAdmin): ?>
+<div class="sidebar-label">TRUNG TÂM QUẢN TRỊ</div>
+<nav class="side-nav" aria-label="Điều hướng quản trị">
+<a class="<?= $isActive(['dashboard']) ? 'active' : '' ?>" href="?page=dashboard"><span class="nav-icon">▦</span>Tổng quan quản trị</a>
+<a class="<?= $isActive(['users']) ? 'active' : '' ?>" href="?page=users"><span class="nav-icon">♙</span>Quản lý tài khoản</a>
+<a class="<?= $isActive(['projects','project_form']) ? 'active' : '' ?>" href="?page=projects"><span class="nav-icon">▣</span>Quản lý dự án</a>
+<a class="<?= $isActive(['tasks','create','edit']) ? 'active' : '' ?>" href="?page=tasks"><span class="nav-icon">☷</span>Giám sát công việc</a>
+<a class="<?= $isActive(['labels','label_form','task_labels']) ? 'active' : '' ?>" href="?page=labels"><span class="nav-icon">◇</span>Quản lý nhãn</a>
+<a class="<?= $isActive(['logs']) ? 'active' : '' ?>" href="?page=logs"><span class="nav-icon">▤</span>Nhật ký hệ thống</a>
+</nav>
+<?php else: ?>
 <div class="sidebar-label">KHÔNG GIAN LÀM VIỆC</div>
 <nav class="side-nav" aria-label="Điều hướng chính">
 <a class="<?= $isActive(['dashboard']) ? 'active' : '' ?>" href="?page=dashboard"><span class="nav-icon">⌂</span>Tổng quan</a>
 <a class="<?= $isActive(['tasks','create','edit']) ? 'active' : '' ?>" href="?page=tasks"><span class="nav-icon">☷</span>Tất cả công việc</a>
 <a class="<?= $isActive(['projects','project_form']) ? 'active' : '' ?>" href="?page=projects"><span class="nav-icon">▣</span>Dự án</a>
-<a class="<?= $isActive(['reminders']) ? 'active' : '' ?>" href="?page=reminders"><span class="nav-icon">◷</span>Nhắc nhở</a>
-<a class="<?= $isActive(['labels','label_form','task_labels']) ? 'active' : '' ?>" href="?page=labels"><span class="nav-icon">◇</span>Nhãn công việc</a></nav>
-<div class="sidebar-label sidebar-label-spaced">DỮ LIỆU</div><nav class="side-nav">
+<a class="<?= $isActive(['labels','label_form','task_labels']) ? 'active' : '' ?>" href="?page=labels"><span class="nav-icon">◇</span>Nhãn công việc</a>
+</nav>
+<div class="sidebar-label sidebar-label-spaced">DỮ LIỆU</div>
+<nav class="side-nav">
 <a class="<?= $isActive(['import']) ? 'active' : '' ?>" href="?page=import"><span class="nav-icon">↥</span>Nhập dữ liệu CSV</a>
-<a href="?page=export"><span class="nav-icon">↧</span>Xuất dữ liệu CSV</a></nav>
-<?php if ($isAdmin): ?><div class="sidebar-label sidebar-label-spaced">QUẢN TRỊ</div><nav class="side-nav">
-<a class="<?= $isActive(['users']) ? 'active' : '' ?>" href="?page=users"><span class="nav-icon">♙</span>Tài khoản</a>
-<a class="<?= $isActive(['logs']) ? 'active' : '' ?>" href="?page=logs"><span class="nav-icon">▤</span>Nhật ký hệ thống</a></nav><?php endif; ?>
+<a href="?page=export"><span class="nav-icon">↧</span>Xuất dữ liệu CSV</a>
+</nav>
+<?php endif; ?>
 <div class="sidebar-bottom"><div class="profile-mini"><div class="avatar-mini"><?php if (!empty($currentUser['avatar'])): ?><img src="uploads/avatars/<?= $e($currentUser['avatar']) ?>" alt=""><?php else: ?><?= $e(mb_strtoupper(mb_substr((string)$currentUser['name'],0,1,'UTF-8'),'UTF-8')) ?><?php endif; ?></div>
 <div class="profile-mini-text"><strong><?= $e($currentUser['name']) ?></strong><span><?= $e($currentUser['role']) ?></span></div><a class="profile-settings" href="?page=profile" aria-label="Hồ sơ cá nhân">⚙</a></div>
-<form method="post" class="logout"><input type="hidden" name="csrf" value="<?= $e($csrfToken) ?>"><button name="action" value="logout" class="logout-button">↪ <span>Đăng xuất</span></button></form></div>
+<form method="post" action="?page=logout" class="logout">
+<input type="hidden" name="csrf" value="<?= $e($csrfToken) ?>">
+<button type="submit" name="action" value="logout" class="logout-button" aria-label="Đăng xuất khỏi TaskFlow" title="Đăng xuất">
+<span class="logout-icon">↪</span><span>Đăng xuất</span>
+</button>
+</form></div>
 </aside><div class="app-main"><header class="mobile-topbar"><a class="brand" href="?page=dashboard"><span class="brand-icon">✓</span> TaskFlow</a><button type="button" class="mobile-menu-toggle" aria-label="Mở điều hướng" aria-controls="app-sidebar" aria-expanded="false">☰</button></header>
 <main class="container"><?php if (!empty($flash)): ?><div class="notice"><span><?= $e($flash) ?></span><button type="button" class="notice-close" aria-label="Đóng">×</button></div><?php endif; ?><?= $content ?></main>
 <footer class="app-footer">TaskFlow <span>·</span> Không gian làm việc cá nhân của bạn</footer></div></div>

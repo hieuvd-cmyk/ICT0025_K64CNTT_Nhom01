@@ -11,7 +11,6 @@ $nowTs = time();
     </div>
     <div class="hero-actions">
         <a class="btn light" href="?page=projects">Dự án (<?= $e($projectCount) ?>)</a>
-        <a class="btn light" href="?page=reminders">Xem lịch nhắc</a>
         <a class="btn primary" href="?page=create">＋ Thêm công việc</a>
     </div>
 </section>
@@ -113,8 +112,7 @@ $nowTs = time();
 
     <section class="card">
         <div class="section-head">
-            <h2>Nhắc nhở chờ xử lý</h2>
-            <a class="link-more" href="?page=reminders">Quản lý →</a>
+            <h2>Nhắc nhở sắp tới</h2>
         </div>
         <?php if (!$upcomingReminders): ?>
             <div class="empty compact"><p>Chưa có nhắc nhở nào đang chờ. Bạn có thể bật nhắc nhở ngay khi thêm hoặc sửa công việc.</p></div>

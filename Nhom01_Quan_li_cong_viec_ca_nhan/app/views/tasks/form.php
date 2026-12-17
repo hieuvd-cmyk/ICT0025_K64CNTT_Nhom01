@@ -4,6 +4,7 @@ $e = static fn($v) => Helpers::e($v);
 $isEdit = $task !== null;
 $taskReminder = $taskReminder ?? null;
 $reminderValue = !empty($taskReminder['remind_at']) ? date('Y-m-d\TH:i', strtotime($taskReminder['remind_at'])) : '';
+$reminderEnabled = $taskReminder && ($taskReminder['status'] ?? '') !== 'Đã hủy';
 ?>
 <section class="card formcard">
     <h1><?= $isEdit ? 'Sửa công việc' : 'Thêm công việc' ?></h1>
@@ -64,12 +65,12 @@ $reminderValue = !empty($taskReminder['remind_at']) ? date('Y-m-d\TH:i', strtoti
         <?php endif; ?>
 
         <details class="task-reminder" <?= $taskReminder ? 'open' : '' ?>>
-            <summary><span>⏰ Nhắc nhở</span><span class="muted small">Thiết lập ngay tại đây, không cần sang trang khác</span></summary>
-            <div class="reminder-fields">
-                <label class="checkline"><input type="checkbox" name="reminder_enabled" value="1" <?= $taskReminder ? 'checked' : '' ?> id="reminder-enabled"> Bật nhắc nhở cho công việc này</label>
-                <div id="reminder-options" <?= $taskReminder ? '' : 'hidden' ?>>
+            <summary><span>⏰ Nhắc nhở</span><span class="muted small">Tùy chọn · Thiết lập cùng công việc</span></summary>
+            <div class="reminder-fields">\n                <p class="muted small">Chọn thời điểm muốn TaskFlow nhắc bạn. Bạn có thể thay đổi hoặc tắt nhắc nhở bất cứ lúc nào.</p>
+                <label class="checkline"><input type="checkbox" name="reminder_enabled" value="1" <?= $reminderEnabled ? 'checked' : '' ?> id="reminder-enabled"> Bật nhắc nhở cho công việc này</label>
+                <div id="reminder-options" <?= $reminderEnabled ? '' : 'hidden' ?>>
                     <label>Ngày và giờ nhắc</label>
-                    <input type="datetime-local" name="remind_at" value="<?= $e($reminderValue) ?>" <?= $taskReminder ? 'required' : '' ?> id="remind-at">
+                    <input type="datetime-local" name="remind_at" value="<?= $e($reminderValue) ?>" <?= $reminderEnabled ? 'required' : '' ?> id="remind-at">
                     <label>Ghi chú nhắc nhở <span class="muted small">(không bắt buộc)</span></label>
                     <input name="reminder_note" maxlength="255" value="<?= $e($taskReminder['note'] ?? '') ?>" placeholder="Ví dụ: Nhớ gửi báo cáo cho giảng viên">
                 </div>

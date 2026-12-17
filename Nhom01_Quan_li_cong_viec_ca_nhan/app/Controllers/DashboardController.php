@@ -30,6 +30,50 @@ final class DashboardController extends Controller
         $userId = (int)$user['id'];
         $isAdmin = Helpers::isAdmin();
 
+        if ($isAdmin) {
+            $taskSummary = $this->db->query(
+                "SELECT COUNT(*) AS total,
+                        SUM(CASE WHEN status = 'Chưa thực hiện' THEN 1 ELSE 0 END) AS todo,
+                        SUM(CASE WHEN status = 'Đang thực hiện' THEN 1 ELSE 0 END) AS doing,
+                        SUM(CASE WHEN status = 'Hoàn thành' THEN 1 ELSE 0 END) AS done,
+                        SUM(CASE WHEN status <> 'Hoàn thành' AND due_date IS NOT NULL AND due_date < CURDATE() THEN 1 ELSE 0 END) AS overdue
+                 FROM tasks"
+            )->fetch() ?: [];
+
+            $userSummary = $this->db->query(
+                "SELECT COUNT(*) AS total,
+                        SUM(CASE WHEN r.name = 'admin' THEN 1 ELSE 0 END) AS admins,
+                        SUM(CASE WHEN r.name <> 'admin' THEN 1 ELSE 0 END) AS members
+                 FROM users u JOIN roles r ON r.id = u.role_id"
+            )->fetch() ?: [];
+
+            $projectTotal = (int)$this->db->query("SELECT COUNT(*) FROM projects")->fetchColumn();
+
+            $recentUsers = $this->db->query(
+                "SELECT u.id, u.full_name, u.email, u.created_at, r.name AS role
+                 FROM users u JOIN roles r ON r.id = u.role_id
+                 ORDER BY u.created_at DESC, u.id DESC LIMIT 5"
+            )->fetchAll();
+
+            $recentTasks = $this->db->query(
+                "SELECT t.id, t.title, t.status, t.priority, t.due_date,
+                        u.full_name AS owner, p.name AS project_name
+                 FROM tasks t JOIN users u ON u.id = t.user_id
+                 LEFT JOIN projects p ON p.id = t.project_id
+                 ORDER BY t.updated_at DESC, t.id DESC LIMIT 7"
+            )->fetchAll();
+
+            $this->render('admin/dashboard', [
+                'title' => 'Tổng quan quản trị',
+                'taskSummary' => array_map('intval', $taskSummary),
+                'userSummary' => array_map('intval', $userSummary),
+                'projectTotal' => $projectTotal,
+                'recentUsers' => $recentUsers,
+                'recentTasks' => $recentTasks,
+            ]);
+            return;
+        }
+
         $stats = $this->tasks->getStats($userId, $isAdmin);
         $total = $stats['total'];
 

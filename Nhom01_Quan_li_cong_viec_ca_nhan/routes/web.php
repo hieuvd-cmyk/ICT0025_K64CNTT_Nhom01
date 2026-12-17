@@ -7,7 +7,6 @@ use App\Controllers\DashboardController;
 use App\Controllers\LabelController;
 use App\Controllers\ProfileController;
 use App\Controllers\ProjectController;
-use App\Controllers\ReminderController;
 use App\Controllers\TaskController;
 use App\Core\Router;
 
@@ -47,12 +46,10 @@ return static function (Router $router): void {
     $router->get('task_labels', [LabelController::class, 'taskLabels']);
     $router->post('save_task_labels', [LabelController::class, 'saveTaskLabels']);
 
-    // Reminders
-    $router->get('reminders', [ReminderController::class, 'index']);
-    $router->post('save_reminder', [ReminderController::class, 'save']);
-    $router->post('delete_reminder', [ReminderController::class, 'delete']);
-    $router->post('ajax_reminder_status', [ReminderController::class, 'ajaxStatus']);
-    $router->post('ajax_due_notify', [ReminderController::class, 'ajaxDueNotify']);
+    // Nhắc nhở được tạo/cập nhật ngay trong biểu mẫu công việc.
+    // Các endpoint AJAX vẫn được giữ để gửi email và cập nhật trạng thái.
+    $router->post('ajax_reminder_status', [\App\Controllers\ReminderController::class, 'ajaxStatus']);
+    $router->post('ajax_due_notify', [\App\Controllers\ReminderController::class, 'ajaxDueNotify']);
 
     // Profile
     $router->get('profile', [ProfileController::class, 'index']);

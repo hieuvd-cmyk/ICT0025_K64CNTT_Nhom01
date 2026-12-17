@@ -77,7 +77,3 @@
 [2026-12-17 14:52:12] [::1] [z8s859123@gmail.com (#6)] UPDATE_PROJECT ID=3 | Hỗ trợ hóa học
 [2026-12-17 14:54:19] [::1] [z8s859123@gmail.com (#6)] CREATE_TASK ID=5 | thí nghiệm 1
 [2026-12-17 14:54:23] [::1] [z8s859123@gmail.com (#6)] UPDATE_TASK ID=5 | thí nghiệm 1
-[2026-12-17 15:19:00] [::1] [z8s859123@gmail.com (#6)] CREATE_TASK ID=6 | thí nghệm 1
-[2026-12-17 15:19:17] [::1] [z8s859123@gmail.com (#6)] UPDATE_TASK ID=6 | thí nghệm 1
-[2026-12-17 15:20:31] [::1] [z8s859123@gmail.com (#6)] LOGOUT Đăng xuất
-[2026-12-17 15:20:34] [::1] [admin@example.com (#1)] LOGIN Đăng nhập thành công
