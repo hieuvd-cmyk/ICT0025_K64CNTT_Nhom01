@@ -53,9 +53,14 @@ final class Helpers
             mkdir($logDir, 0755, true);
         }
         $u = self::user();
-        $actor = $u ? ($u['email'] . ' (#' . $u['id'] . ')') : 'Guest';
-        $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
-        $line = sprintf("[%s] [%s] [%s] %s %s\n", date('Y-m-d H:i:s'), $ip, $actor, $event, $detail);
+        $actor = $u ? ('user#' . (int)$u['id']) : 'Guest';
+        $ipHash = defined('APP_KEY')
+            ? hash_hmac('sha256', (string)($_SERVER['REMOTE_ADDR'] ?? 'unknown'), APP_KEY)
+            : 'unavailable';
+        // Strip control characters to prevent forged log entries; avoid storing raw email/IP.
+        $event = preg_replace('/[^A-Z0-9_\-]/i', '', $event) ?? 'EVENT';
+        $detail = substr(str_replace(["\r", "\n", "\0"], ' ', $detail), 0, 500);
+        $line = sprintf("[%s] [ip:%s] [%s] %s %s\n", date('Y-m-d H:i:s'), $ipHash, $actor, $event, $detail);
         file_put_contents($logDir . '/activity.log', $line, FILE_APPEND | LOCK_EX);
     }
 }

@@ -13,10 +13,9 @@ final class Task extends Model
         $where = [];
         $params = [];
 
-        if (!$isAdmin) {
-            $where[] = 't.user_id = ?';
-            $params[] = $userId;
-        }
+        // Personal-workspace invariant: even administrators only access their own tasks.
+        $where[] = 't.user_id = ?';
+        $params[] = $userId;
         if (!empty($filters['q'])) {
             $where[] = 't.title LIKE ?';
             $params[] = '%' . $filters['q'] . '%';
@@ -54,9 +53,9 @@ final class Task extends Model
                 FROM tasks t
                 JOIN users u ON u.id = t.user_id
                 LEFT JOIN projects p ON p.id = t.project_id
-                WHERE t.id = ?' . ($isAdmin ? '' : ' AND t.user_id = ?');
+                WHERE t.id = ? AND t.user_id = ?';
         $st = $this->db->prepare($sql);
-        $st->execute($isAdmin ? [$id] : [$id, $userId]);
+        $st->execute([$id, $userId]);
         return $st->fetch() ?: null;
     }
 
@@ -83,7 +82,7 @@ final class Task extends Model
     {
         $sql = 'UPDATE tasks
                 SET project_id = ?, title = ?, description = ?, priority = ?, status = ?, start_date = ?, due_date = ?
-                WHERE id = ?' . ($isAdmin ? '' : ' AND user_id = ?');
+                WHERE id = ? AND user_id = ?';
         $params = [
             $data['project_id'] ?? null,
             $data['title'],
@@ -94,30 +93,26 @@ final class Task extends Model
             $data['due_date'] ?? null,
             $id,
         ];
-        if (!$isAdmin) {
-            $params[] = $userId;
-        }
+        $params[] = $userId;
         $st = $this->db->prepare($sql);
         $st->execute($params);
-        return $st->rowCount() > 0 || $this->find($id, $userId, $isAdmin) !== null;
+        return $st->rowCount() > 0 || $this->find($id, $userId, false) !== null;
     }
 
     public function updateStatus(int $id, int $userId, string $status, bool $isAdmin = false): bool
     {
-        $sql = 'UPDATE tasks SET status = ? WHERE id = ?' . ($isAdmin ? '' : ' AND user_id = ?');
+        $sql = 'UPDATE tasks SET status = ? WHERE id = ? AND user_id = ?';
         $params = [$status, $id];
-        if (!$isAdmin) {
-            $params[] = $userId;
-        }
+        $params[] = $userId;
         $st = $this->db->prepare($sql);
         return $st->execute($params);
     }
 
     public function delete(int $id, int $userId, bool $isAdmin = false): bool
     {
-        $sql = 'DELETE FROM tasks WHERE id = ?' . ($isAdmin ? '' : ' AND user_id = ?');
+        $sql = 'DELETE FROM tasks WHERE id = ? AND user_id = ?';
         $st = $this->db->prepare($sql);
-        $st->execute($isAdmin ? [$id] : [$id, $userId]);
+        $st->execute([$id, $userId]);
         return $st->rowCount() > 0;
     }
 
@@ -133,7 +128,7 @@ final class Task extends Model
     public function getStats(int $userId, bool $isAdmin = false): array
     {
         // COUNT(CASE WHEN ...) tương thích với MariaDB/MySQL và tránh SUM(boolean).
-        $where = $isAdmin ? '' : 'WHERE user_id = ?';
+        $where = 'WHERE user_id = ?';
         $sql = "SELECT
                     COUNT(*) AS `total`,
                     COUNT(CASE WHEN status = 'Chưa thực hiện' THEN 1 END) AS `todo`,
@@ -146,7 +141,7 @@ final class Task extends Model
                 FROM tasks {$where}";
 
         $st = $this->db->prepare($sql);
-        $st->execute($isAdmin ? [] : [$userId]);
+        $st->execute([$userId]);
         $row = $st->fetch() ?: [];
 
         return array_map('intval', [
@@ -163,31 +158,27 @@ final class Task extends Model
 
     public function upcomingWithinDays(int $userId, bool $isAdmin = false, int $days = 7, int $limit = 6): array
     {
-        $where = $isAdmin
-            ? "t.status <> 'Hoàn thành' AND t.due_date IS NOT NULL AND t.due_date <= DATE_ADD(CURDATE(), INTERVAL ? DAY)"
-            : "t.user_id = ? AND t.status <> 'Hoàn thành' AND t.due_date IS NOT NULL AND t.due_date <= DATE_ADD(CURDATE(), INTERVAL ? DAY)";
+        $where = "t.user_id = ? AND t.status <> 'Hoàn thành' AND t.due_date IS NOT NULL AND t.due_date <= DATE_ADD(CURDATE(), INTERVAL ? DAY)";
         $sql = "SELECT t.*, u.full_name AS owner
                 FROM tasks t JOIN users u ON u.id = t.user_id
                 WHERE {$where}
                 ORDER BY t.due_date ASC, t.id DESC
                 LIMIT {$limit}";
         $st = $this->db->prepare($sql);
-        $st->execute($isAdmin ? [$days] : [$userId, $days]);
+        $st->execute([$userId, $days]);
         return $st->fetchAll();
     }
 
     public function todayTasks(int $userId, bool $isAdmin = false, int $limit = 8): array
     {
-        $where = $isAdmin
-            ? "t.status <> 'Hoàn thành' AND (t.due_date = CURDATE() OR (t.start_date IS NOT NULL AND t.start_date <= CURDATE() AND (t.due_date IS NULL OR t.due_date >= CURDATE())))"
-            : "t.user_id = ? AND t.status <> 'Hoàn thành' AND (t.due_date = CURDATE() OR (t.start_date IS NOT NULL AND t.start_date <= CURDATE() AND (t.due_date IS NULL OR t.due_date >= CURDATE())))";
+        $where = "t.user_id = ? AND t.status <> 'Hoàn thành' AND (t.due_date = CURDATE() OR (t.start_date IS NOT NULL AND t.start_date <= CURDATE() AND (t.due_date IS NULL OR t.due_date >= CURDATE())))";
         $sql = "SELECT t.*, p.name AS project_name FROM tasks t LEFT JOIN projects p ON p.id = t.project_id
                 WHERE {$where}
                 ORDER BY CASE t.priority WHEN 'Cao' THEN 1 WHEN 'Trung bình' THEN 2 ELSE 3 END,
                          t.due_date IS NULL, t.due_date ASC
                 LIMIT " . max(1, min(30, $limit));
         $st = $this->db->prepare($sql);
-        $st->execute($isAdmin ? [] : [$userId]);
+        $st->execute([$userId]);
         return $st->fetchAll();
     }
 
@@ -200,7 +191,7 @@ final class Task extends Model
 
     public function getLabelsMapForUser(int $userId, bool $isAdmin = false): array
     {
-        $where = $isAdmin ? '' : 'WHERE t.user_id = ?';
+        $where = 'WHERE t.user_id = ?';
         $sql = "SELECT tl.task_id, l.id, l.name, l.color
                 FROM task_labels tl
                 JOIN tasks t ON t.id = tl.task_id
@@ -208,7 +199,7 @@ final class Task extends Model
                 {$where}
                 ORDER BY l.name ASC";
         $st = $this->db->prepare($sql);
-        $st->execute($isAdmin ? [] : [$userId]);
+        $st->execute([$userId]);
         $map = [];
         foreach ($st->fetchAll() as $row) {
             $map[(int)$row['task_id']][] = $row;

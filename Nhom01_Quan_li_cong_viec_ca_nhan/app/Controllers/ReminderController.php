@@ -28,7 +28,7 @@ final class ReminderController extends Controller
     {
         $user = $this->requireAuth();
         $userId = (int)$user['id'];
-        $isAdmin = Helpers::isAdmin();
+        $isAdmin = false;
 
         $statusFilter = (string)($_GET['status'] ?? '');
         $editId = (int)($_GET['edit_id'] ?? 0);
@@ -48,7 +48,7 @@ final class ReminderController extends Controller
         $user = $this->requireAuth();
         $this->requireCsrf();
         $userId = (int)$user['id'];
-        $isAdmin = Helpers::isAdmin();
+        $isAdmin = false;
 
         $id = (int)($_POST['id'] ?? 0);
         $taskId = (int)($_POST['task_id'] ?? 0);
@@ -96,7 +96,7 @@ final class ReminderController extends Controller
         $this->requireCsrf();
         $id = (int)($_POST['id'] ?? 0);
 
-        if (!$this->reminders->delete($id, (int)$user['id'], Helpers::isAdmin())) {
+        if (!$this->reminders->delete($id, (int)$user['id'], false)) {
             http_response_code(403);
             exit('Bạn không có quyền xóa nhắc nhở này.');
         }
@@ -123,7 +123,7 @@ final class ReminderController extends Controller
         }
 
         $userId = (int)$user['id'];
-        $isAdmin = Helpers::isAdmin();
+        $isAdmin = false;
         if (!$this->reminders->find($id, $userId, $isAdmin)) {
             $this->json(['ok' => false, 'message' => 'Không có quyền thao tác'], 403);
         }

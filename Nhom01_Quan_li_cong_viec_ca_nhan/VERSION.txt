@@ -1,0 +1,5 @@
+TaskFlow Security Upgrade v4
+Build date: 2026-12-17
+Profile: Personal task management
+Focus: Data isolation, session security, login lockout feedback
+See SECURITY_AND_DEPLOYMENT.md before installation.

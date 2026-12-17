@@ -1,4 +1,7 @@
 Options -Indexes
 RewriteEngine On
-# REST API: /api/tasks và /api/tasks/{id}
+<FilesMatch "^(\.env|config\.php|.*\.(sql|log|ini|bak|old|rar|zip))$">
+    Require all denied
+</FilesMatch>
+RewriteRule ^(?:app|config|database|logs|templates|setup_admin\.php)(?:/|$) - [F,L,NC]
 RewriteRule ^api/?(.*)$ api.php?path=$1 [QSA,L]

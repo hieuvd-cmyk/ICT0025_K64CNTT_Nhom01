@@ -47,37 +47,17 @@ final class AdminController extends Controller
         }
 
         $nextRole = ($target['role'] === 'admin') ? 'user' : 'admin';
+        if ($nextRole === 'user') {
+            $adminCount = (int)$this->db->query("SELECT COUNT(*) FROM users u JOIN roles r ON r.id=u.role_id WHERE r.name='admin'")->fetchColumn();
+            if ($adminCount <= 1) {
+                Helpers::flash('Không thể hạ quyền quản trị viên cuối cùng.');
+                $this->redirect('?page=users');
+            }
+        }
         $this->users->updateRoleByName($targetId, $nextRole);
 
         Helpers::log('ADMIN_CHANGE_ROLE', "User#$targetId ({$target['email']}) -> $nextRole");
         Helpers::flash("Đã đổi vai trò của {$target['full_name']} thành {$nextRole}.");
-        $this->redirect('?page=users');
-    }
-
-    public function resetPassword(): void
-    {
-        $this->requireAdmin();
-        $this->requireCsrf();
-
-        $current = Helpers::user();
-        $targetId = (int)($_POST['id'] ?? 0);
-
-        if ($targetId <= 0 || $targetId === (int)($current['id'] ?? 0)) {
-            Helpers::flash('Không thể đặt lại mật khẩu chính mình tại đây. Hãy dùng mục Hồ sơ.');
-            $this->redirect('?page=users');
-        }
-
-        $target = $this->users->findById($targetId);
-        if (!$target) {
-            Helpers::flash('Không tìm thấy tài khoản.');
-            $this->redirect('?page=users');
-        }
-
-        $defaultPass = '123456';
-        $this->users->resetPassword($targetId, $defaultPass);
-
-        Helpers::log('ADMIN_RESET_PASSWORD', "User#$targetId ({$target['email']})");
-        Helpers::flash("Đã đặt lại mật khẩu cho {$target['full_name']} thành: {$defaultPass}");
         $this->redirect('?page=users');
     }
 

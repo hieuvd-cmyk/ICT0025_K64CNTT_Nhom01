@@ -20,9 +20,6 @@ $isActive = static fn(array $pages): bool => in_array($activePage, $pages, true)
 <nav class="side-nav" aria-label="Điều hướng quản trị">
 <a class="<?= $isActive(['dashboard']) ? 'active' : '' ?>" href="?page=dashboard"><span class="nav-icon">▦</span>Tổng quan quản trị</a>
 <a class="<?= $isActive(['users']) ? 'active' : '' ?>" href="?page=users"><span class="nav-icon">♙</span>Quản lý tài khoản</a>
-<a class="<?= $isActive(['projects','project_form']) ? 'active' : '' ?>" href="?page=projects"><span class="nav-icon">▣</span>Quản lý dự án</a>
-<a class="<?= $isActive(['tasks','create','edit']) ? 'active' : '' ?>" href="?page=tasks"><span class="nav-icon">☷</span>Giám sát công việc</a>
-<a class="<?= $isActive(['labels','label_form','task_labels']) ? 'active' : '' ?>" href="?page=labels"><span class="nav-icon">◇</span>Quản lý nhãn</a>
 <a class="<?= $isActive(['logs']) ? 'active' : '' ?>" href="?page=logs"><span class="nav-icon">▤</span>Nhật ký hệ thống</a>
 </nav>
 <?php else: ?>

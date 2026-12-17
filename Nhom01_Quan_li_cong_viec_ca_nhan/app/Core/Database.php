@@ -27,7 +27,7 @@ final class Database
                 ]);
             } catch (PDOException $e) {
                 http_response_code(500);
-                exit('Không kết nối được CSDL. Hãy import database/quanly_congviec_mvc.sql và kiểm tra config/config.php.');
+                exit('Không kết nối được CSDL. Hãy import database/quanly_congviec.sql và kiểm tra config/config.php.');
             }
         }
         return self::$instance;

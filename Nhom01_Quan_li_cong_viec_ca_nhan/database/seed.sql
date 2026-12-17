@@ -1,3 +1,4 @@
+-- CHỈ DÙNG LOCAL/DEMO. KHÔNG CHẠY TRÊN PRODUCTION: tài khoản mẫu dùng mật khẩu mặc định "password".
 
 USE quanly_congviec;
 

@@ -36,14 +36,14 @@ final class ApiTaskController extends Controller
     public function index(): void
     {
         $user = $this->authApi(false);
-        $data = $this->tasks->allForUser((int)$user['id'], Helpers::isAdmin());
+        $data = $this->tasks->allForUser((int)$user['id'], false);
         $this->json(['success' => true, 'data' => $data]);
     }
 
     public function show(string $id): void
     {
         $user = $this->authApi(false);
-        $task = $this->tasks->find((int)$id, (int)$user['id'], Helpers::isAdmin());
+        $task = $this->tasks->find((int)$id, (int)$user['id'], false);
         if (!$task) {
             $this->json(['success' => false, 'message' => 'Không tìm thấy công việc.'], 404);
         }
@@ -54,7 +54,7 @@ final class ApiTaskController extends Controller
     {
         $user = $this->authApi(true);
         $userId = (int)$user['id'];
-        $isAdmin = Helpers::isAdmin();
+        $isAdmin = false;
 
         $input = $this->readJson();
         $data = $this->validate($input, $userId, $isAdmin);
@@ -75,7 +75,7 @@ final class ApiTaskController extends Controller
     {
         $user = $this->authApi(true);
         $userId = (int)$user['id'];
-        $isAdmin = Helpers::isAdmin();
+        $isAdmin = false;
         $taskId = (int)$id;
 
         if (!$this->tasks->find($taskId, $userId, $isAdmin)) {
@@ -101,7 +101,7 @@ final class ApiTaskController extends Controller
     {
         $user = $this->authApi(true);
         $taskId = (int)$id;
-        if (!$this->tasks->delete($taskId, (int)$user['id'], Helpers::isAdmin())) {
+        if (!$this->tasks->delete($taskId, (int)$user['id'], false)) {
             $this->json(['success' => false, 'message' => 'Không tìm thấy công việc hoặc không có quyền xóa.'], 404);
         }
         Helpers::log('API_DELETE_TASK', "ID=$taskId");

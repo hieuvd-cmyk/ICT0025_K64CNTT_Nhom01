@@ -64,13 +64,6 @@ $csrf = Helpers::csrf();
                                     </button>
                                 </form>
 
-                                <form method="post" action="?page=users" onsubmit="return confirm('Đặt lại mật khẩu của <?= $e($u['full_name']) ?> về mặc định 123456?');">
-                                    <input type="hidden" name="csrf" value="<?= $e($csrf) ?>">
-                                    <input type="hidden" name="action" value="admin_reset_password">
-                                    <input type="hidden" name="id" value="<?= $uid ?>">
-                                    <button type="submit" class="btn light tiny">Reset MK</button>
-                                </form>
-
                                 <form method="post" action="?page=users" onsubmit="return confirm('Xóa vĩnh viễn tài khoản <?= $e($u['full_name']) ?> và toàn bộ công việc của người này?');">
                                     <input type="hidden" name="csrf" value="<?= $e($csrf) ?>">
                                     <input type="hidden" name="action" value="admin_delete_user">

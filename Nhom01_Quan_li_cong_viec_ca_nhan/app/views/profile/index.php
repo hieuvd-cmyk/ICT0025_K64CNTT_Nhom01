@@ -16,3 +16,18 @@ $av = !empty($currentUser['avatar']) ? 'uploads/avatars/' . $e($currentUser['ava
         <button class="btn primary" name="action" value="upload_avatar">Tải ảnh lên</button>
     </form>
 </section>
+
+<section class="card formcard" style="margin-top:18px;">
+    <h2>Đổi mật khẩu</h2>
+    <p class="muted">Dùng mật khẩu dài, riêng biệt và không chia sẻ với người khác.</p>
+    <form method="post" action="?page=profile">
+        <input type="hidden" name="csrf" value="<?= $e($csrf) ?>">
+        <label>Mật khẩu hiện tại</label>
+        <input type="password" name="current_password" autocomplete="current-password" required>
+        <label>Mật khẩu mới (ít nhất 12 ký tự)</label>
+        <input type="password" name="new_password" minlength="12" maxlength="200" autocomplete="new-password" required>
+        <label>Nhập lại mật khẩu mới</label>
+        <input type="password" name="confirm_password" minlength="12" maxlength="200" autocomplete="new-password" required>
+        <button class="btn primary" name="action" value="change_password">Cập nhật mật khẩu</button>
+    </form>
+</section>

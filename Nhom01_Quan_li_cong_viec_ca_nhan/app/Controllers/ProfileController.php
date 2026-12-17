@@ -24,6 +24,39 @@ final class ProfileController extends Controller
         $this->render('profile/index', ['title' => 'Hồ sơ cá nhân']);
     }
 
+    public function changePassword(): void
+    {
+        $user = $this->requireAuth();
+        $this->requireCsrf();
+        $currentPassword = (string)($_POST['current_password'] ?? '');
+        $newPassword = (string)($_POST['new_password'] ?? '');
+        $confirmPassword = (string)($_POST['confirm_password'] ?? '');
+        $record = $this->users->findById((int)$user['id']);
+
+        if (!$record || !password_verify($currentPassword, (string)$record['password_hash'])) {
+            Helpers::flash('Mật khẩu hiện tại không chính xác.');
+            $this->redirect('?page=profile');
+        }
+        if (strlen($newPassword) < 12 || strlen($newPassword) > 200 || $newPassword !== $confirmPassword) {
+            Helpers::flash('Mật khẩu mới phải từ 12 đến 200 ký tự và hai lần nhập phải trùng nhau.');
+            $this->redirect('?page=profile');
+        }
+        if (hash_equals($currentPassword, $newPassword)) {
+            Helpers::flash('Mật khẩu mới phải khác mật khẩu hiện tại.');
+            $this->redirect('?page=profile');
+        }
+
+        $this->users->updatePassword((int)$user['id'], $newPassword);
+        $fresh = $this->users->findById((int)$user['id']);
+        $_SESSION['auth_version'] = (int)($fresh['auth_version'] ?? 0);
+        $_SESSION['created_at'] = time();
+        $_SESSION['last_activity'] = time();
+        session_regenerate_id(true);
+        Helpers::log('CHANGE_PASSWORD', 'Người dùng tự đổi mật khẩu');
+        Helpers::flash('Đổi mật khẩu thành công.');
+        $this->redirect('?page=profile');
+    }
+
     public function uploadAvatar(): void
     {
         $user = $this->requireAuth();

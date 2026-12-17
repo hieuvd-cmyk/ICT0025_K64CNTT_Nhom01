@@ -1,0 +1,9 @@
+Options -Indexes
+RewriteEngine On
+RewriteRule ^(?:app|config|database|logs|templates)(?:/|$) - [F,L,NC]
+<FilesMatch "^(?:\.env(?:\..*)?|composer\.(?:json|lock)|.*\.(?:sql|log|rar|zip|bak|old))$">
+    Require all denied
+</FilesMatch>
+<Files "setup_admin.php">
+    Require all denied
+</Files>

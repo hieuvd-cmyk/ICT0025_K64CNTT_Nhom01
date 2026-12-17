@@ -22,7 +22,7 @@ final class ProjectController extends Controller
     {
         $user = $this->requireAuth();
         $q = trim((string)($_GET['q'] ?? ''));
-        $projects = $this->projects->allForUser((int)$user['id'], Helpers::isAdmin(), $q);
+        $projects = $this->projects->allForUser((int)$user['id'], false, $q);
 
         $this->render('projects/index', [
             'title' => 'Quản lý dự án',
@@ -38,7 +38,7 @@ final class ProjectController extends Controller
     {
         $user = $this->requireAuth();
         $id = max(0, (int)($_GET['id'] ?? 0));
-        $project = $id ? $this->projects->find($id, (int)$user['id'], Helpers::isAdmin()) : null;
+        $project = $id ? $this->projects->find($id, (int)$user['id'], false) : null;
 
         if ($id && !$project) {
             http_response_code(404);
@@ -56,7 +56,7 @@ final class ProjectController extends Controller
         $user = $this->requireAuth();
         $this->requireCsrf();
         $userId = (int)$user['id'];
-        $isAdmin = Helpers::isAdmin();
+        $isAdmin = false;
 
         $id = max(0, (int)($_POST['id'] ?? 0));
         $name = trim((string)($_POST['name'] ?? ''));
@@ -90,7 +90,7 @@ final class ProjectController extends Controller
         $this->requireCsrf();
         $id = max(0, (int)($_POST['id'] ?? 0));
 
-        if (!$this->projects->delete($id, (int)$user['id'], Helpers::isAdmin())) {
+        if (!$this->projects->delete($id, (int)$user['id'], false)) {
             http_response_code(404);
             exit('Dự án không tồn tại hoặc bạn không có quyền xóa.');
         }

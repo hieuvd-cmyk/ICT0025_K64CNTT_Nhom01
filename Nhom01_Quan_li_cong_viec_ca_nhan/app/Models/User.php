@@ -49,6 +49,12 @@ final class User extends Model
         return (int)$this->db->lastInsertId();
     }
 
+    public function updatePassword(int $userId, string $newPassword): bool
+    {
+        $st = $this->db->prepare('UPDATE users SET password_hash = ?, auth_version = auth_version + 1 WHERE id = ?');
+        return $st->execute([password_hash($newPassword, PASSWORD_DEFAULT), $userId]);
+    }
+
     public function updateAvatar(int $userId, string $filename): bool
     {
         $st = $this->db->prepare('UPDATE users SET avatar = ? WHERE id = ?');
@@ -64,14 +70,8 @@ final class User extends Model
             return false;
         }
 
-        $st = $this->db->prepare('UPDATE users SET role_id = ? WHERE id = ?');
+        $st = $this->db->prepare('UPDATE users SET role_id = ?, auth_version = auth_version + 1 WHERE id = ?');
         return $st->execute([(int)$roleId, $userId]);
-    }
-
-    public function resetPassword(int $userId, string $newPassword): bool
-    {
-        $st = $this->db->prepare('UPDATE users SET password_hash = ? WHERE id = ?');
-        return $st->execute([password_hash($newPassword, PASSWORD_DEFAULT), $userId]);
     }
 
     public function delete(int $userId): bool

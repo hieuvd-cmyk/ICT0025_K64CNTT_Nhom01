@@ -9,7 +9,7 @@ final class Label extends Model
 {
     public function allForUser(int $userId, bool $isAdmin = false): array
     {
-        $where = $isAdmin ? '' : 'WHERE l.user_id = ?';
+        $where = 'WHERE l.user_id = ?';
         $sql = "SELECT l.id, l.user_id, l.name, l.color, u.full_name AS owner,
                        COUNT(tl.task_id) AS usage_count
                 FROM labels l
@@ -19,15 +19,15 @@ final class Label extends Model
                 GROUP BY l.id
                 ORDER BY l.name ASC";
         $st = $this->db->prepare($sql);
-        $st->execute($isAdmin ? [] : [$userId]);
+        $st->execute([$userId]);
         return $st->fetchAll();
     }
 
     public function find(int $id, int $userId, bool $isAdmin = false): ?array
     {
-        $sql = 'SELECT * FROM labels WHERE id = ?' . ($isAdmin ? '' : ' AND user_id = ?');
+        $sql = 'SELECT * FROM labels WHERE id = ? AND user_id = ?';
         $st = $this->db->prepare($sql);
-        $st->execute($isAdmin ? [$id] : [$id, $userId]);
+        $st->execute([$id, $userId]);
         return $st->fetch() ?: null;
     }
 
@@ -40,20 +40,18 @@ final class Label extends Model
 
     public function update(int $id, int $userId, string $name, string $color, bool $isAdmin = false): bool
     {
-        $sql = 'UPDATE labels SET name = ?, color = ? WHERE id = ?' . ($isAdmin ? '' : ' AND user_id = ?');
+        $sql = 'UPDATE labels SET name = ?, color = ? WHERE id = ? AND user_id = ?';
         $params = [$name, $color, $id];
-        if (!$isAdmin) {
-            $params[] = $userId;
-        }
+        $params[] = $userId;
         $st = $this->db->prepare($sql);
         return $st->execute($params);
     }
 
     public function delete(int $id, int $userId, bool $isAdmin = false): bool
     {
-        $sql = 'DELETE FROM labels WHERE id = ?' . ($isAdmin ? '' : ' AND user_id = ?');
+        $sql = 'DELETE FROM labels WHERE id = ? AND user_id = ?';
         $st = $this->db->prepare($sql);
-        $st->execute($isAdmin ? [$id] : [$id, $userId]);
+        $st->execute([$id, $userId]);
         return $st->rowCount() > 0;
     }
 
@@ -63,8 +61,8 @@ final class Label extends Model
             return 0;
         }
         $marks = implode(',', array_fill(0, count($labelIds), '?'));
-        $sql = "SELECT COUNT(*) FROM labels WHERE id IN ({$marks})" . ($isAdmin ? '' : ' AND user_id = ?');
-        $params = $isAdmin ? $labelIds : array_merge($labelIds, [$userId]);
+        $sql = "SELECT COUNT(*) FROM labels WHERE id IN ({$marks}) AND user_id = ?";
+        $params = array_merge($labelIds, [$userId]);
         $st = $this->db->prepare($sql);
         $st->execute($params);
         return (int)$st->fetchColumn();

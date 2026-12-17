@@ -55,13 +55,6 @@ final class DashboardController extends Controller
                  ORDER BY u.created_at DESC, u.id DESC LIMIT 5"
             )->fetchAll();
 
-            $recentTasks = $this->db->query(
-                "SELECT t.id, t.title, t.status, t.priority, t.due_date,
-                        u.full_name AS owner, p.name AS project_name
-                 FROM tasks t JOIN users u ON u.id = t.user_id
-                 LEFT JOIN projects p ON p.id = t.project_id
-                 ORDER BY t.updated_at DESC, t.id DESC LIMIT 7"
-            )->fetchAll();
 
             $this->render('admin/dashboard', [
                 'title' => 'Tổng quan quản trị',
@@ -69,7 +62,6 @@ final class DashboardController extends Controller
                 'userSummary' => array_map('intval', $userSummary),
                 'projectTotal' => $projectTotal,
                 'recentUsers' => $recentUsers,
-                'recentTasks' => $recentTasks,
             ]);
             return;
         }

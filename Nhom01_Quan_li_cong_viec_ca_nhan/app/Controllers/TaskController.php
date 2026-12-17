@@ -32,7 +32,7 @@ final class TaskController extends Controller
     {
         $user = $this->requireAuth();
         $userId = (int)$user['id'];
-        $isAdmin = Helpers::isAdmin();
+        $isAdmin = false;
 
         $filters = [
             'q' => trim((string)($_GET['q'] ?? '')),
@@ -55,7 +55,7 @@ final class TaskController extends Controller
     {
         $user = $this->requireAuth();
         $userId = (int)$user['id'];
-        $isAdmin = Helpers::isAdmin();
+        $isAdmin = false;
 
         $this->render('tasks/form', [
             'title' => 'Thêm công việc',
@@ -71,7 +71,7 @@ final class TaskController extends Controller
     {
         $user = $this->requireAuth();
         $userId = (int)$user['id'];
-        $isAdmin = Helpers::isAdmin();
+        $isAdmin = false;
         $id = (int)($_GET['id'] ?? 0);
 
         $task = $this->tasks->find($id, $userId, $isAdmin);
@@ -95,7 +95,7 @@ final class TaskController extends Controller
         $user = $this->requireAuth();
         $this->requireCsrf();
         $userId = (int)$user['id'];
-        $isAdmin = Helpers::isAdmin();
+        $isAdmin = false;
 
         $id = (int)($_POST['id'] ?? 0);
         $title = trim((string)($_POST['title'] ?? ''));
@@ -194,7 +194,7 @@ final class TaskController extends Controller
         $this->requireCsrf();
         $id = (int)($_POST['id'] ?? 0);
 
-        if (!$this->tasks->delete($id, (int)$user['id'], Helpers::isAdmin())) {
+        if (!$this->tasks->delete($id, (int)$user['id'], false)) {
             http_response_code(403);
             exit('Bạn không có quyền xóa công việc này.');
         }
@@ -216,7 +216,7 @@ final class TaskController extends Controller
 
         $id = (int)($_POST['id'] ?? 0);
         $userId = (int)$user['id'];
-        $isAdmin = Helpers::isAdmin();
+        $isAdmin = false;
 
         $task = $this->tasks->find($id, $userId, $isAdmin);
         if (!$task) {
@@ -313,7 +313,7 @@ final class TaskController extends Controller
     public function exportCsv(): void
     {
         $user = $this->requireAuth();
-        $rows = $this->tasks->allForUser((int)$user['id'], Helpers::isAdmin());
+        $rows = $this->tasks->allForUser((int)$user['id'], false);
         Helpers::log('EXPORT_CSV', count($rows) . ' dòng');
 
         header('Content-Type: text/csv; charset=UTF-8');

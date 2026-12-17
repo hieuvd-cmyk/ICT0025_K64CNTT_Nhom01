@@ -11,10 +11,9 @@ final class Reminder extends Model
     {
         $where = [];
         $params = [];
-        if (!$isAdmin) {
-            $where[] = 'r.user_id = ?';
-            $params[] = $userId;
-        }
+        // Reminders are always private to their owning account, including for admins.
+        $where[] = 'r.user_id = ?';
+        $params[] = $userId;
         if (in_array($status, ['Chưa nhắc', 'Đã nhắc', 'Đã hủy'], true)) {
             $where[] = 'r.status = ?';
             $params[] = $status;
@@ -34,30 +33,30 @@ final class Reminder extends Model
 
     public function upcomingPending(int $userId, bool $isAdmin = false, int $limit = 5): array
     {
-        $where = $isAdmin ? "r.status = 'Chưa nhắc'" : "r.user_id = ? AND r.status = 'Chưa nhắc'";
+        $where = "r.user_id = ? AND r.status = 'Chưa nhắc'";
         $sql = "SELECT r.*, t.title AS task_title
                 FROM reminders r JOIN tasks t ON t.id = r.task_id
                 WHERE {$where}
                 ORDER BY r.remind_at ASC
                 LIMIT {$limit}";
         $st = $this->db->prepare($sql);
-        $st->execute($isAdmin ? [] : [$userId]);
+        $st->execute([$userId]);
         return $st->fetchAll();
     }
 
     public function countPending(int $userId, bool $isAdmin = false): int
     {
-        $sql = "SELECT COUNT(*) FROM reminders WHERE status = 'Chưa nhắc'" . ($isAdmin ? '' : ' AND user_id = ?');
+        $sql = "SELECT COUNT(*) FROM reminders WHERE status = 'Chưa nhắc' AND user_id = ?";
         $st = $this->db->prepare($sql);
-        $st->execute($isAdmin ? [] : [$userId]);
+        $st->execute([$userId]);
         return (int)$st->fetchColumn();
     }
 
     public function find(int $id, int $userId, bool $isAdmin = false): ?array
     {
-        $sql = 'SELECT * FROM reminders WHERE id = ?' . ($isAdmin ? '' : ' AND user_id = ?');
+        $sql = 'SELECT * FROM reminders WHERE id = ? AND user_id = ?';
         $st = $this->db->prepare($sql);
-        $st->execute($isAdmin ? [$id] : [$id, $userId]);
+        $st->execute([$id, $userId]);
         return $st->fetch() ?: null;
     }
 
@@ -67,11 +66,9 @@ final class Reminder extends Model
      */
     public function forTask(int $taskId, int $userId, bool $isAdmin = false): ?array
     {
-        $sql = 'SELECT * FROM reminders WHERE task_id = ?'
-            . ($isAdmin ? '' : ' AND user_id = ?')
-            . ' ORDER BY id DESC LIMIT 1';
+        $sql = 'SELECT * FROM reminders WHERE task_id = ? AND user_id = ? ORDER BY id DESC LIMIT 1';
         $st = $this->db->prepare($sql);
-        $st->execute($isAdmin ? [$taskId] : [$taskId, $userId]);
+        $st->execute([$taskId, $userId]);
         return $st->fetch() ?: null;
     }
 
@@ -87,31 +84,27 @@ final class Reminder extends Model
     public function update(int $id, int $userId, int $taskId, string $remindAt, string $note, string $status, bool $isAdmin = false): bool
     {
         $sql = 'UPDATE reminders SET task_id = ?, remind_at = ?, note = ?, status = ? WHERE id = ?'
-            . ($isAdmin ? '' : ' AND user_id = ?');
+            . ' AND user_id = ?';
         $params = [$taskId, $remindAt, $note, $status, $id];
-        if (!$isAdmin) {
-            $params[] = $userId;
-        }
+        $params[] = $userId;
         $st = $this->db->prepare($sql);
         return $st->execute($params);
     }
 
     public function updateStatus(int $id, int $userId, string $status, bool $isAdmin = false): bool
     {
-        $sql = 'UPDATE reminders SET status = ? WHERE id = ?' . ($isAdmin ? '' : ' AND user_id = ?');
+        $sql = 'UPDATE reminders SET status = ? WHERE id = ?' . ' AND user_id = ?';
         $params = [$status, $id];
-        if (!$isAdmin) {
-            $params[] = $userId;
-        }
+        $params[] = $userId;
         $st = $this->db->prepare($sql);
         return $st->execute($params);
     }
 
     public function delete(int $id, int $userId, bool $isAdmin = false): bool
     {
-        $sql = 'DELETE FROM reminders WHERE id = ?' . ($isAdmin ? '' : ' AND user_id = ?');
+        $sql = 'DELETE FROM reminders WHERE id = ?' . ' AND user_id = ?';
         $st = $this->db->prepare($sql);
-        $st->execute($isAdmin ? [$id] : [$id, $userId]);
+        $st->execute([$id, $userId]);
         return $st->rowCount() > 0;
     }
 }

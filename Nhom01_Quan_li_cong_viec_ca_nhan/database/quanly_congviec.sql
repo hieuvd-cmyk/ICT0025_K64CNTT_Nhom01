@@ -35,6 +35,8 @@ CREATE TABLE `users` (
   `email` VARCHAR(190) NOT NULL,
   `password_hash` VARCHAR(255) NOT NULL,
   `avatar` VARCHAR(255) DEFAULT NULL,
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `auth_version` INT(10) UNSIGNED NOT NULL DEFAULT 0,
   `created_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_users_email` (`email`),
@@ -113,31 +115,16 @@ CREATE TABLE `reminders` (
   CONSTRAINT `fk_reminders_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Dữ liệu mẫu (Mật khẩu admin@example.com: Admin123! | user mẫu: password)
-INSERT INTO `users` (`id`, `role_id`, `full_name`, `email`, `password_hash`) VALUES
-(1, 1, 'Quản trị viên', 'admin@example.com', '$2y$12$eHtE1TivlThG3vpmBaHbzewyRZXxQZSp7kvVPUfO0QyqZ7Fy0VPfy'),
-(2, 2, 'Vũ Đình Hiệu', 'sfjd@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi');
+-- Nhật ký đăng nhập thất bại: giới hạn thử mật khẩu theo IP và email.
+CREATE TABLE `login_attempts` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `email` VARCHAR(190) NOT NULL,
+  `ip_hash` CHAR(64) NOT NULL,
+  `attempted_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_login_attempts_ip_time` (`ip_hash`, `attempted_at`),
+  KEY `idx_login_attempts_email_ip_time` (`email`, `ip_hash`, `attempted_at`),
+  KEY `idx_login_attempts_time` (`attempted_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO `projects` (`id`, `user_id`, `name`, `description`) VALUES
-(1, 2, 'Dự án học tập', 'Quản lý việc học tập và bài tập lớn'),
-(2, 2, 'Dự án cá nhân', 'Rèn luyện kỹ năng và thói quen hằng ngày');
-
-INSERT INTO `labels` (`id`, `user_id`, `name`, `color`) VALUES
-(1, 2, 'Học tập', '#3498DB'),
-(2, 2, 'Quan trọng', '#E74C3C'),
-(3, 2, 'Cá nhân', '#10B981');
-
-INSERT INTO `tasks` (`id`, `user_id`, `project_id`, `title`, `description`, `priority`, `status`, `start_date`, `due_date`) VALUES
-(1, 2, 1, 'Ôn tập truy vấn SQL', 'Thực hành JOIN, GROUP BY và tối ưu chỉ mục', 'Cao', 'Đang thực hiện', CURDATE(), DATE_ADD(CURDATE(), INTERVAL 2 DAY)),
-(2, 2, 1, 'Hoàn thiện báo cáo MVC', 'Kiểm thử đầy đủ các chức năng CRUD và REST API', 'Trung bình', 'Chưa thực hiện', CURDATE(), DATE_ADD(CURDATE(), INTERVAL 5 DAY)),
-(3, 2, 2, 'Đọc sách chuyên ngành', 'Đọc 30 trang mỗi tối', 'Thấp', 'Chưa thực hiện', CURDATE(), DATE_ADD(CURDATE(), INTERVAL 7 DAY));
-
-INSERT INTO `task_labels` (`task_id`, `label_id`) VALUES
-(1, 1),
-(1, 2),
-(2, 1),
-(3, 3);
-
-INSERT INTO `reminders` (`id`, `task_id`, `user_id`, `remind_at`, `note`, `status`) VALUES
-(1, 1, 2, DATE_ADD(NOW(), INTERVAL 2 HOUR), 'Ôn lại phần Subquery và Index', 'Chưa nhắc'),
-(2, 2, 2, DATE_ADD(NOW(), INTERVAL 1 DAY), 'Rà soát lại giao diện trước khi nộp', 'Chưa nhắc');
+-- Không tạo tài khoản/mật khẩu mặc định. Hãy tạo Admin bằng: php setup_admin.php

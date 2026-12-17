@@ -12,10 +12,9 @@ final class Project extends Model
         $where = [];
         $params = [];
 
-        if (!$isAdmin) {
-            $where[] = 'p.user_id = ?';
-            $params[] = $userId;
-        }
+        // Personal-workspace invariant: administrators do not inherit access to user content.
+        $where[] = 'p.user_id = ?';
+        $params[] = $userId;
         if ($keyword !== '') {
             $where[] = '(p.name LIKE ? OR p.description LIKE ?)';
             $params[] = '%' . $keyword . '%';
@@ -39,9 +38,9 @@ final class Project extends Model
 
     public function find(int $id, int $userId, bool $isAdmin = false): ?array
     {
-        $sql = 'SELECT * FROM projects WHERE id = ?' . ($isAdmin ? '' : ' AND user_id = ?');
+        $sql = 'SELECT * FROM projects WHERE id = ? AND user_id = ?';
         $st = $this->db->prepare($sql);
-        $st->execute($isAdmin ? [$id] : [$id, $userId]);
+        $st->execute([$id, $userId]);
         return $st->fetch() ?: null;
     }
 
@@ -54,20 +53,18 @@ final class Project extends Model
 
     public function update(int $id, int $userId, string $name, ?string $description, bool $isAdmin = false): bool
     {
-        $sql = 'UPDATE projects SET name = ?, description = ? WHERE id = ?' . ($isAdmin ? '' : ' AND user_id = ?');
+        $sql = 'UPDATE projects SET name = ?, description = ? WHERE id = ? AND user_id = ?';
         $params = [$name, $description, $id];
-        if (!$isAdmin) {
-            $params[] = $userId;
-        }
+        $params[] = $userId;
         $st = $this->db->prepare($sql);
         return $st->execute($params);
     }
 
     public function delete(int $id, int $userId, bool $isAdmin = false): bool
     {
-        $sql = 'DELETE FROM projects WHERE id = ?' . ($isAdmin ? '' : ' AND user_id = ?');
+        $sql = 'DELETE FROM projects WHERE id = ? AND user_id = ?';
         $st = $this->db->prepare($sql);
-        $st->execute($isAdmin ? [$id] : [$id, $userId]);
+        $st->execute([$id, $userId]);
         return $st->rowCount() > 0;
     }
 }

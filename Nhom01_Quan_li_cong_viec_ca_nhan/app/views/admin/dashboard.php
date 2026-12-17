@@ -6,7 +6,7 @@ $e = static fn($v) => Helpers::e($v);
     <div>
         <div class="eyebrow">TASKFLOW · ADMINISTRATION</div>
         <h1>Trung tâm quản trị</h1>
-        <p class="muted">Theo dõi người dùng, dự án và tình hình công việc trên toàn hệ thống.</p>
+        <p class="muted">Quản lý tài khoản, phân quyền và theo dõi tình trạng vận hành bằng số liệu tổng hợp.</p>
     </div>
     <div class="hero-actions">
         <a class="btn light" href="?page=logs">Xem nhật ký</a>
@@ -17,9 +17,9 @@ $e = static fn($v) => Helpers::e($v);
 <div class="admin-section-label">TỔNG QUAN HỆ THỐNG</div>
 <div class="stats stats-4 admin-stats">
     <a class="stat admin-stat-link" href="?page=users"><span>Tổng tài khoản</span><strong><?= $e($userSummary['total'] ?? 0) ?></strong><small><?= $e($userSummary['admins'] ?? 0) ?> quản trị viên · <?= $e($userSummary['members'] ?? 0) ?> người dùng</small></a>
-    <a class="stat admin-stat-link" href="?page=tasks"><span>Tổng công việc</span><strong><?= $e($taskSummary['total'] ?? 0) ?></strong><small>Trên toàn bộ tài khoản</small></a>
-    <a class="stat admin-stat-link" href="?page=projects"><span>Tổng dự án</span><strong><?= $e($projectTotal) ?></strong><small>Các dự án trong hệ thống</small></a>
-    <a class="stat admin-stat-link" href="?page=tasks"><span>Công việc quá hạn</span><strong class="admin-overdue"><?= $e($taskSummary['overdue'] ?? 0) ?></strong><small>Cần được theo dõi</small></a>
+    <div class="stat"><span>Tổng công việc</span><strong><?= $e($taskSummary['total'] ?? 0) ?></strong><small>Số liệu tổng hợp, không hiển thị nội dung cá nhân</small></div>
+    <div class="stat"><span>Tổng dự án</span><strong><?= $e($projectTotal) ?></strong><small>Số lượng dự án toàn hệ thống</small></div>
+    <div class="stat"><span>Công việc quá hạn</span><strong class="admin-overdue"><?= $e($taskSummary['overdue'] ?? 0) ?></strong><small>Chỉ hiển thị số liệu tổng hợp</small></div>
 </div>
 
 <div class="admin-management-grid">
@@ -43,7 +43,7 @@ $e = static fn($v) => Helpers::e($v);
     </section>
 
     <section class="card">
-        <div class="section-head"><div><div class="eyebrow">ĐIỀU HÀNH</div><h2>Tình trạng công việc</h2></div><a class="link-more" href="?page=tasks">Giám sát →</a></div>
+        <div class="section-head"><div><div class="eyebrow">ĐIỀU HÀNH</div><h2>Tình trạng tổng hợp</h2></div></div>
         <?php
         $totalTasks = max(1, (int)($taskSummary['total'] ?? 0));
         $states = [
@@ -58,25 +58,9 @@ $e = static fn($v) => Helpers::e($v);
         <?php endforeach; ?></div>
         <div class="admin-quick-links">
             <a href="?page=users"><span>♙</span><b>Quản lý tài khoản</b><small>Vai trò và quyền truy cập</small></a>
-            <a href="?page=projects"><span>▣</span><b>Quản lý dự án</b><small>Theo dõi dự án hệ thống</small></a>
+            
             <a href="?page=logs"><span>▤</span><b>Nhật ký hoạt động</b><small>Kiểm tra thao tác quản trị</small></a>
         </div>
     </section>
 </div>
 
-<section class="card admin-recent-tasks">
-    <div class="section-head"><div><div class="eyebrow">THEO DÕI TOÀN HỆ THỐNG</div><h2>Công việc cập nhật gần đây</h2></div><a class="link-more" href="?page=tasks">Xem tất cả công việc →</a></div>
-    <?php if (!$recentTasks): ?>
-        <div class="empty compact"><p>Chưa có công việc nào trong hệ thống.</p></div>
-    <?php else: ?>
-        <div class="admin-table-wrap"><table class="admin-table">
-            <thead><tr><th>Công việc</th><th>Người phụ trách</th><th>Dự án</th><th>Trạng thái</th><th>Hạn hoàn thành</th></tr></thead>
-            <tbody><?php foreach ($recentTasks as $t): ?>
-                <tr><td><strong><?= $e($t['title']) ?></strong><small>Ưu tiên: <?= $e($t['priority']) ?></small></td>
-                <td><?= $e($t['owner']) ?></td><td><?= $e($t['project_name'] ?: 'Chưa phân dự án') ?></td>
-                <td><span class="admin-task-status"><?= $e($t['status']) ?></span></td>
-                <td><?= !empty($t['due_date']) ? $e(date('d/m/Y', strtotime($t['due_date']))) : '—' ?></td></tr>
-            <?php endforeach; ?></tbody>
-        </table></div>
-    <?php endif; ?>
-</section>

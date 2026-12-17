@@ -27,7 +27,7 @@ final class LabelController extends Controller
         $user = $this->requireAuth();
         $this->render('labels/index', [
             'title' => 'Quản lý nhãn',
-            'labels' => $this->labels->allForUser((int)$user['id'], Helpers::isAdmin()),
+            'labels' => $this->labels->allForUser((int)$user['id'], false),
         ]);
     }
 
@@ -35,7 +35,7 @@ final class LabelController extends Controller
     {
         $user = $this->requireAuth();
         $id = max(0, (int)($_GET['id'] ?? 0));
-        $label = $id ? $this->labels->find($id, (int)$user['id'], Helpers::isAdmin()) : null;
+        $label = $id ? $this->labels->find($id, (int)$user['id'], false) : null;
 
         if ($id && !$label) {
             http_response_code(404);
@@ -53,7 +53,7 @@ final class LabelController extends Controller
         $user = $this->requireAuth();
         $this->requireCsrf();
         $userId = (int)$user['id'];
-        $isAdmin = Helpers::isAdmin();
+        $isAdmin = false;
 
         $id = max(0, (int)($_POST['id'] ?? 0));
         $name = trim((string)($_POST['name'] ?? ''));
@@ -95,7 +95,7 @@ final class LabelController extends Controller
         $this->requireCsrf();
         $id = max(0, (int)($_POST['id'] ?? 0));
 
-        if (!$this->labels->delete($id, (int)$user['id'], Helpers::isAdmin())) {
+        if (!$this->labels->delete($id, (int)$user['id'], false)) {
             http_response_code(404);
             exit('Nhãn không tồn tại hoặc bạn không có quyền xóa.');
         }
@@ -109,7 +109,7 @@ final class LabelController extends Controller
     {
         $user = $this->requireAuth();
         $userId = (int)$user['id'];
-        $isAdmin = Helpers::isAdmin();
+        $isAdmin = false;
 
         $tasks = $this->tasks->allForUser($userId, $isAdmin);
         $selectedMap = [];
@@ -130,7 +130,7 @@ final class LabelController extends Controller
         $user = $this->requireAuth();
         $this->requireCsrf();
         $userId = (int)$user['id'];
-        $isAdmin = Helpers::isAdmin();
+        $isAdmin = false;
 
         $taskId = max(0, (int)($_POST['task_id'] ?? 0));
         if (!$this->tasks->find($taskId, $userId, $isAdmin)) {

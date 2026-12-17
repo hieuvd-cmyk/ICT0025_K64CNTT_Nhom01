@@ -54,11 +54,11 @@ return static function (Router $router): void {
     // Profile
     $router->get('profile', [ProfileController::class, 'index']);
     $router->post('upload_avatar', [ProfileController::class, 'uploadAvatar']);
+    $router->post('change_password', [ProfileController::class, 'changePassword']);
 
     // Admin
     $router->get('users', [AdminController::class, 'users']);
     $router->post('admin_toggle_role', [AdminController::class, 'toggleRole']);
-    $router->post('admin_reset_password', [AdminController::class, 'resetPassword']);
     $router->post('admin_delete_user', [AdminController::class, 'deleteUser']);
     $router->get('logs', [AdminController::class, 'logs']);
 

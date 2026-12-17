@@ -10,8 +10,8 @@ $e = static fn($v) => Helpers::e($v);
         <input name="full_name" required maxlength="120">
         <label>Email</label>
         <input type="email" name="email" required>
-        <label>Mật khẩu (ít nhất 8 ký tự)</label>
-        <input type="password" name="password" minlength="8" required>
+        <label>Mật khẩu (ít nhất 12 ký tự)</label>
+        <input type="password" name="password" minlength="12" maxlength="200" required>
         <button class="btn primary" name="action" value="register">Đăng ký</button>
     </form>
     <p><a href="?page=login">Quay lại đăng nhập</a></p>
