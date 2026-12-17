@@ -4,14 +4,14 @@ $e = static fn($v) => Helpers::e($v);
 $today = date('Y-m-d');
 $nowTs = time();
 ?>
-<section class="hero">
+<section class="hero hero-modern">
     <div>
-        <h1>Tổng quan công việc</h1>
-        <p class="muted">Xin chào <?= $e($currentUser['name']) ?> — theo dõi tiến độ, hạn hoàn thành và nhắc nhở quan trọng.</p>
+        <div class="eyebrow">KHÔNG GIAN CỦA BẠN</div><h1>Tổng quan công việc</h1>
+        <p class="muted">Xin chào <?= $e($currentUser['name']) ?>! Hãy cùng hoàn thành những việc quan trọng hôm nay.</p>
     </div>
     <div class="hero-actions">
         <a class="btn light" href="?page=projects">Dự án (<?= $e($projectCount) ?>)</a>
-        <a class="btn light" href="?page=reminders">Nhắc nhở</a>
+        <a class="btn light" href="?page=reminders">Xem lịch nhắc</a>
         <a class="btn primary" href="?page=create">＋ Thêm công việc</a>
     </div>
 </section>
@@ -34,6 +34,10 @@ $nowTs = time();
         <strong><?= $e($stats['overdue']) ?></strong>
     </div>
 </div>
+
+<section class="card my-day-card"><div class="section-head"><div><div class="eyebrow">BẮT ĐẦU TỪ NHỮNG ĐIỀU QUAN TRỌNG</div><h2>Việc cần làm hôm nay</h2><p class="muted small">Các công việc đang thực hiện hoặc đến hạn trong ngày hôm nay.</p></div><a class="btn primary" href="?page=create">＋ Tạo công việc</a></div>
+<?php if (empty($todayTasks)): ?><div class="empty-state"><div class="empty-state-icon">✓</div><strong>Bạn đã sẵn sàng cho hôm nay!</strong><p>Hiện chưa có công việc nào cần xử lý trong ngày. Bạn có thể thêm một nhiệm vụ mới hoặc xem toàn bộ danh sách.</p><a class="link-more" href="?page=tasks">Xem tất cả công việc →</a></div>
+<?php else: ?><ul class="dash-list today-list"><?php foreach ($todayTasks as $t): ?><li class="dash-item"><div class="dash-item-main"><a class="dash-title" href="?page=edit&id=<?= $e($t['id']) ?>"><?= $e($t['title']) ?></a><div class="dash-meta"><span class="pill <?= $t['priority'] === 'Cao' ? 'high' : ($t['priority'] === 'Thấp' ? 'low' : '') ?>"><?= $e($t['priority']) ?></span><?php if (!empty($t['project_name'])): ?><span class="muted small"><?= $e($t['project_name']) ?></span><?php endif; ?><?php if (!empty($t['due_date'])): ?><span class="due-tag">Hạn <?= $e(date('d/m/Y', strtotime($t['due_date']))) ?></span><?php endif; ?></div></div><a class="btn tiny light" href="?page=edit&id=<?= $e($t['id']) ?>">Cập nhật</a></li><?php endforeach; ?></ul><?php endif; ?></section>
 
 <div class="dash-grid">
     <section class="card">
@@ -113,7 +117,7 @@ $nowTs = time();
             <a class="link-more" href="?page=reminders">Quản lý →</a>
         </div>
         <?php if (!$upcomingReminders): ?>
-            <div class="empty compact"><p>Chưa có nhắc nhở nào đang chờ. <a href="?page=reminders">Tạo nhắc nhở mới</a>.</p></div>
+            <div class="empty compact"><p>Chưa có nhắc nhở nào đang chờ. Bạn có thể bật nhắc nhở ngay khi thêm hoặc sửa công việc.</p></div>
         <?php else: ?>
             <ul class="dash-list">
                 <?php foreach ($upcomingReminders as $r):

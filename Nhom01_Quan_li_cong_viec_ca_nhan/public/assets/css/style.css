@@ -423,3 +423,18 @@ footer {
     padding: 15px;
   }
 }
+
+/* TaskFlow: compact, friendly task form enhancements */
+.form-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+.form-section-heading label{margin:0}
+.task-reminder{margin-top:18px;padding:14px 16px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc}
+.task-reminder summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font-weight:600;list-style:none}
+.task-reminder summary::-webkit-details-marker{display:none}
+.task-reminder summary::after{content:'＋';color:#64748b;font-size:18px}
+.task-reminder[open] summary::after{content:'−'}
+.reminder-fields{padding-top:14px}
+.reminder-fields .checkline{display:flex;align-items:center;gap:9px;font-weight:500;cursor:pointer}
+.reminder-fields .checkline input{width:auto;margin:0}
+.reminder-fields #reminder-options{padding-top:10px}
+.reminder-fields #reminder-options[hidden]{display:none}
+@media(max-width:600px){.task-reminder summary{align-items:flex-start;flex-direction:column;gap:4px}}

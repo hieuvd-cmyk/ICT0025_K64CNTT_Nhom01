@@ -61,6 +61,16 @@ final class Reminder extends Model
         return $st->fetch() ?: null;
     }
 
+    public function forTask(int $taskId, int $userId, bool $isAdmin = false): ?array
+    {
+        $sql = "SELECT * FROM reminders WHERE task_id = ? AND status = 'Chưa nhắc'"
+            . ($isAdmin ? '' : ' AND user_id = ?')
+            . ' ORDER BY remind_at ASC, id DESC LIMIT 1';
+        $st = $this->db->prepare($sql);
+        $st->execute($isAdmin ? [$taskId] : [$taskId, $userId]);
+        return $st->fetch() ?: null;
+    }
+
     public function create(int $taskId, int $userId, string $remindAt, string $note, string $status): int
     {
         $st = $this->db->prepare(

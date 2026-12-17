@@ -3,60 +3,37 @@ use App\Core\Helpers;
 $e = static fn($v) => Helpers::e($v);
 $activePage = (string)($_GET['page'] ?? ($currentUser ? 'dashboard' : 'login'));
 $csrfToken = (string)($csrf ?? Helpers::csrf());
+$isActive = static fn(array $pages): bool => in_array($activePage, $pages, true);
 ?>
 <!doctype html>
-<html lang="vi">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="<?= $e($csrfToken) ?>">
-    <title><?= $e($title ?? 'TaskFlow') ?> · TaskFlow</title>
-    <link rel="stylesheet" href="assets/css/style.css">
-    <link rel="stylesheet" href="assets/css/dashboard.css">
-</head>
-<body>
-<header class="top">
-    <a class="brand" href="?page=<?= $currentUser ? 'dashboard' : 'login' ?>">TaskFlow</a>
-    <?php if ($currentUser): ?>
-        <nav>
-            <a class="<?= $activePage === 'dashboard' ? 'active' : '' ?>" href="?page=dashboard">Tổng quan</a>
-            <a class="<?= in_array($activePage, ['tasks', 'create', 'edit'], true) ? 'active' : '' ?>" href="?page=tasks">Công việc</a>
-            <a class="<?= in_array($activePage, ['projects', 'project_form'], true) ? 'active' : '' ?>" href="?page=projects">Dự án</a>
-            <a class="<?= in_array($activePage, ['labels', 'label_form', 'task_labels'], true) ? 'active' : '' ?>" href="?page=labels">Nhãn</a>
-            <a class="<?= $activePage === 'reminders' ? 'active' : '' ?>" href="?page=reminders">Nhắc nhở</a>
-            <a class="<?= $activePage === 'import' ? 'active' : '' ?>" href="?page=import">Nhập CSV</a>
-            <a href="?page=export">Xuất CSV</a>
-            <a class="<?= $activePage === 'profile' ? 'active' : '' ?>" href="?page=profile">Hồ sơ</a>
-            <?php if ($isAdmin): ?>
-                <a class="<?= $activePage === 'users' ? 'active' : '' ?>" href="?page=users">Tài khoản</a>
-                <a class="<?= $activePage === 'logs' ? 'active' : '' ?>" href="?page=logs">Nhật ký</a>
-            <?php endif; ?>
-        </nav>
-        <span class="welcome" style="display:inline-flex;align-items:center;gap:8px;">
-            <?php if (!empty($currentUser['avatar'])): ?>
-                <img src="uploads/avatars/<?= $e($currentUser['avatar']) ?>" alt="Avatar" style="width:28px;height:28px;border-radius:50%;object-fit:cover;">
-            <?php endif; ?>
-            <?= $e($currentUser['name']) ?> · <?= $e($currentUser['role']) ?>
-        </span>
-        <form method="post" class="logout">
-            <input type="hidden" name="csrf" value="<?= $e($csrfToken) ?>">
-            <button name="action" value="logout" class="btn light">Đăng xuất</button>
-        </form>
-    <?php endif; ?>
-</header>
-<main class="container">
-    <?php if (!empty($flash)): ?>
-        <div class="notice">
-            <span><?= $e($flash) ?></span>
-            <button type="button" class="notice-close" aria-label="Đóng">×</button>
-        </div>
-    <?php endif; ?>
-    <?= $content ?>
-</main>
-<div id="toast-container" class="toast-container"></div>
-<footer>TaskFlow MVC · Quản lý công việc cá nhân</footer>
-<script src="assets/js/main.js"></script>
-<script src="assets/js/ajax.js"></script>
-<script src="assets/js/task-ajax.js"></script>
-</body>
-</html>
+<html lang="vi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="<?= $e($csrfToken) ?>"><meta name="theme-color" content="#f7f8fc">
+<title><?= $e($title ?? 'TaskFlow') ?> · TaskFlow</title>
+<link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/dashboard.css"><link rel="stylesheet" href="assets/css/modern.css">
+</head><body>
+<?php if ($currentUser): ?>
+<div class="app-shell"><aside class="sidebar" id="app-sidebar">
+<a class="brand brand-mark" href="?page=dashboard"><span class="brand-icon">✓</span><span>TaskFlow<small>PERSONAL WORKSPACE</small></span></a>
+<div class="sidebar-label">KHÔNG GIAN LÀM VIỆC</div>
+<nav class="side-nav" aria-label="Điều hướng chính">
+<a class="<?= $isActive(['dashboard']) ? 'active' : '' ?>" href="?page=dashboard"><span class="nav-icon">⌂</span>Tổng quan</a>
+<a class="<?= $isActive(['tasks','create','edit']) ? 'active' : '' ?>" href="?page=tasks"><span class="nav-icon">☷</span>Tất cả công việc</a>
+<a class="<?= $isActive(['projects','project_form']) ? 'active' : '' ?>" href="?page=projects"><span class="nav-icon">▣</span>Dự án</a>
+<a class="<?= $isActive(['reminders']) ? 'active' : '' ?>" href="?page=reminders"><span class="nav-icon">◷</span>Nhắc nhở</a>
+<a class="<?= $isActive(['labels','label_form','task_labels']) ? 'active' : '' ?>" href="?page=labels"><span class="nav-icon">◇</span>Nhãn công việc</a></nav>
+<div class="sidebar-label sidebar-label-spaced">DỮ LIỆU</div><nav class="side-nav">
+<a class="<?= $isActive(['import']) ? 'active' : '' ?>" href="?page=import"><span class="nav-icon">↥</span>Nhập dữ liệu CSV</a>
+<a href="?page=export"><span class="nav-icon">↧</span>Xuất dữ liệu CSV</a></nav>
+<?php if ($isAdmin): ?><div class="sidebar-label sidebar-label-spaced">QUẢN TRỊ</div><nav class="side-nav">
+<a class="<?= $isActive(['users']) ? 'active' : '' ?>" href="?page=users"><span class="nav-icon">♙</span>Tài khoản</a>
+<a class="<?= $isActive(['logs']) ? 'active' : '' ?>" href="?page=logs"><span class="nav-icon">▤</span>Nhật ký hệ thống</a></nav><?php endif; ?>
+<div class="sidebar-bottom"><div class="profile-mini"><div class="avatar-mini"><?php if (!empty($currentUser['avatar'])): ?><img src="uploads/avatars/<?= $e($currentUser['avatar']) ?>" alt=""><?php else: ?><?= $e(mb_strtoupper(mb_substr((string)$currentUser['name'],0,1,'UTF-8'),'UTF-8')) ?><?php endif; ?></div>
+<div class="profile-mini-text"><strong><?= $e($currentUser['name']) ?></strong><span><?= $e($currentUser['role']) ?></span></div><a class="profile-settings" href="?page=profile" aria-label="Hồ sơ cá nhân">⚙</a></div>
+<form method="post" class="logout"><input type="hidden" name="csrf" value="<?= $e($csrfToken) ?>"><button name="action" value="logout" class="logout-button">↪ <span>Đăng xuất</span></button></form></div>
+</aside><div class="app-main"><header class="mobile-topbar"><a class="brand" href="?page=dashboard"><span class="brand-icon">✓</span> TaskFlow</a><button type="button" class="mobile-menu-toggle" aria-label="Mở điều hướng" aria-controls="app-sidebar" aria-expanded="false">☰</button></header>
+<main class="container"><?php if (!empty($flash)): ?><div class="notice"><span><?= $e($flash) ?></span><button type="button" class="notice-close" aria-label="Đóng">×</button></div><?php endif; ?><?= $content ?></main>
+<footer class="app-footer">TaskFlow <span>·</span> Không gian làm việc cá nhân của bạn</footer></div></div>
+<?php else: ?><header class="auth-top"><a class="brand" href="?page=login"><span class="brand-icon">✓</span> TaskFlow</a></header><main class="container auth-container"><?php if (!empty($flash)): ?><div class="notice"><span><?= $e($flash) ?></span><button type="button" class="notice-close" aria-label="Đóng">×</button></div><?php endif; ?><?= $content ?></main><?php endif; ?>
+<div id="toast-container" class="toast-container"></div><script src="assets/js/main.js"></script><script src="assets/js/ajax.js"></script><script src="assets/js/task-ajax.js"></script><script src="assets/js/modern.js"></script>
+</body></html>

@@ -7,6 +7,7 @@ use App\Core\Controller;
 use App\Core\Helpers;
 use App\Models\Label;
 use App\Models\Project;
+use App\Models\Reminder;
 use App\Models\Task;
 use PDO;
 use Throwable;
@@ -16,6 +17,7 @@ final class TaskController extends Controller
     private Task $tasks;
     private Project $projects;
     private Label $labels;
+    private Reminder $reminders;
 
     public function __construct(PDO $db)
     {
@@ -23,6 +25,7 @@ final class TaskController extends Controller
         $this->tasks = new Task($db);
         $this->projects = new Project($db);
         $this->labels = new Label($db);
+        $this->reminders = new Reminder($db);
     }
 
     public function index(): void
@@ -60,6 +63,7 @@ final class TaskController extends Controller
             'projects' => $this->projects->allForUser($userId, $isAdmin),
             'labels' => $this->labels->allForUser($userId, $isAdmin),
             'selectedLabelIds' => [],
+            'taskReminder' => null,
         ]);
     }
 
@@ -82,6 +86,7 @@ final class TaskController extends Controller
             'projects' => $this->projects->allForUser($userId, $isAdmin),
             'labels' => $this->labels->allForUser($userId, $isAdmin),
             'selectedLabelIds' => $this->tasks->getLabelIds($id),
+            'taskReminder' => $this->reminders->forTask($id, $userId, $isAdmin),
         ]);
     }
 
@@ -97,16 +102,14 @@ final class TaskController extends Controller
         $description = trim((string)($_POST['description'] ?? ''));
         $priority = (string)($_POST['priority'] ?? 'Trung bình');
         $status = (string)($_POST['status'] ?? 'Chưa thực hiện');
-        $startDate = ($_POST['start_date'] ?? '') !== '' ? (string)$_POST['start_date'] : null;
-        $dueDate = ($_POST['due_date'] ?? '') !== '' ? (string)$_POST['due_date'] : null;
         $projectId = (int)($_POST['project_id'] ?? 0);
         $projectIdVal = $projectId > 0 ? $projectId : null;
 
         $priorities = ['Thấp', 'Trung bình', 'Cao'];
         $statuses = ['Chưa thực hiện', 'Đang thực hiện', 'Hoàn thành'];
 
-        if ($title === '' || !in_array($priority, $priorities, true) || !in_array($status, $statuses, true) || ($startDate && $dueDate && $startDate > $dueDate)) {
-            Helpers::flash('Dữ liệu không hợp lệ: cần tên công việc, mức ưu tiên/trạng thái đúng và ngày kết thúc không trước ngày bắt đầu.');
+        if ($title === '' || !in_array($priority, $priorities, true) || !in_array($status, $statuses, true)) {
+            Helpers::flash('Dữ liệu không hợp lệ: vui lòng nhập tên công việc và chọn mức ưu tiên, trạng thái hợp lệ.');
             $this->redirect($id ? '?page=edit&id=' . $id : '?page=create');
         }
 
@@ -130,26 +133,58 @@ final class TaskController extends Controller
             'description' => $description,
             'priority' => $priority,
             'status' => $status,
-            'start_date' => $startDate,
-            'due_date' => $dueDate,
+            // Hai trường ngày được giữ trong CSDL để tương thích dữ liệu cũ,
+            // nhưng không còn hiển thị/cho nhập trong biểu mẫu đơn giản.
         ];
 
+        $taskOwnerId = $userId;
         if ($id > 0) {
-            if (!$this->tasks->find($id, $userId, $isAdmin)) {
+            $existingTask = $this->tasks->find($id, $userId, $isAdmin);
+            if (!$existingTask) {
                 http_response_code(403);
                 exit('Bạn không có quyền sửa công việc này.');
             }
+            $payload['start_date'] = $existingTask['start_date'] ?? null;
+            $payload['due_date'] = $existingTask['due_date'] ?? null;
             $this->tasks->update($id, $userId, $payload, $isAdmin);
-            $this->tasks->syncLabels($id, $labelIds);
+            $taskOwnerId = (int)$existingTask['user_id'];
+            $taskId = $id;
             Helpers::log('UPDATE_TASK', "ID=$id | $title");
-            Helpers::flash('Đã cập nhật công việc.');
         } else {
-            $newId = $this->tasks->create($userId, $payload);
-            $this->tasks->syncLabels($newId, $labelIds);
-            Helpers::log('CREATE_TASK', "ID=$newId | $title");
-            Helpers::flash('Đã thêm công việc.');
+            $payload['start_date'] = null;
+            $payload['due_date'] = null;
+            $taskId = $this->tasks->create($userId, $payload);
+            Helpers::log('CREATE_TASK', "ID=$taskId | $title");
+        }
+        $this->tasks->syncLabels($taskId, $labelIds);
+
+        // Nhắc nhở được thiết lập ngay trong biểu mẫu công việc.
+        $reminderEnabled = !empty($_POST['reminder_enabled']);
+        $remindAtRaw = trim((string)($_POST['remind_at'] ?? ''));
+        $reminderNote = trim((string)($_POST['reminder_note'] ?? ''));
+        $existingReminder = $this->reminders->forTask($taskId, $userId, $isAdmin);
+        if ($reminderEnabled && $remindAtRaw === '') {
+            Helpers::flash('Chọn ngày và giờ nếu bạn bật nhắc nhở.');
+            $this->redirect('?page=edit&id=' . $taskId);
+        }
+        if ($reminderEnabled && $remindAtRaw !== '') {
+            $remindAt = str_replace('T', ' ', $remindAtRaw);
+            if (strlen($remindAt) === 16) $remindAt .= ':00';
+            if (strtotime($remindAt) === false || strtotime($remindAt) <= time()) {
+                Helpers::flash('Thời gian nhắc nhở phải hợp lệ và nằm trong tương lai.');
+                $this->redirect('?page=edit&id=' . $taskId);
+            }
+            $ownerId = $taskOwnerId;
+            if ($existingReminder) {
+                $this->reminders->update((int)$existingReminder['id'], $userId, $taskId, $remindAt, $reminderNote, 'Chưa nhắc', $isAdmin);
+            } else {
+                $this->reminders->create($taskId, $ownerId, $remindAt, $reminderNote, 'Chưa nhắc');
+            }
+        } elseif ($existingReminder) {
+            $this->reminders->updateStatus((int)$existingReminder['id'], $userId, 'Đã hủy', $isAdmin);
         }
 
+        Helpers::flash($id > 0 ? 'Đã cập nhật công việc.' : 'Đã thêm công việc.');
         $this->redirect('?page=tasks');
     }
 

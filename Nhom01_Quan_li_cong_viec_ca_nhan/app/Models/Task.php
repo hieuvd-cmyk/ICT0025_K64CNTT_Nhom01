@@ -176,6 +176,21 @@ final class Task extends Model
         return $st->fetchAll();
     }
 
+    public function todayTasks(int $userId, bool $isAdmin = false, int $limit = 8): array
+    {
+        $where = $isAdmin
+            ? "t.status <> 'Hoàn thành' AND (t.due_date = CURDATE() OR (t.start_date IS NOT NULL AND t.start_date <= CURDATE() AND (t.due_date IS NULL OR t.due_date >= CURDATE())))"
+            : "t.user_id = ? AND t.status <> 'Hoàn thành' AND (t.due_date = CURDATE() OR (t.start_date IS NOT NULL AND t.start_date <= CURDATE() AND (t.due_date IS NULL OR t.due_date >= CURDATE())))";
+        $sql = "SELECT t.*, p.name AS project_name FROM tasks t LEFT JOIN projects p ON p.id = t.project_id
+                WHERE {$where}
+                ORDER BY CASE t.priority WHEN 'Cao' THEN 1 WHEN 'Trung bình' THEN 2 ELSE 3 END,
+                         t.due_date IS NULL, t.due_date ASC
+                LIMIT " . max(1, min(30, $limit));
+        $st = $this->db->prepare($sql);
+        $st->execute($isAdmin ? [] : [$userId]);
+        return $st->fetchAll();
+    }
+
     public function getLabelIds(int $taskId): array
     {
         $st = $this->db->prepare('SELECT label_id FROM task_labels WHERE task_id = ?');

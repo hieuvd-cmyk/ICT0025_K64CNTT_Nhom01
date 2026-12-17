@@ -41,6 +41,7 @@ final class DashboardController extends Controller
             'medPct' => $total > 0 ? (int)round(($stats['medium_priority'] / $total) * 100) : 0,
             'lowPct' => $total > 0 ? (int)round(($stats['low_priority'] / $total) * 100) : 0,
             'upcomingTasks' => $this->tasks->upcomingWithinDays($userId, $isAdmin, 7, 6),
+            'todayTasks' => $this->tasks->todayTasks($userId, $isAdmin, 8),
             'upcomingReminders' => $this->reminders->upcomingPending($userId, $isAdmin, 5),
             'projectCount' => count($this->projects->allForUser($userId, $isAdmin)),
         ]);
