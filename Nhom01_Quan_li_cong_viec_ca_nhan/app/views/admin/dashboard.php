@@ -10,7 +10,7 @@ $e = static fn($v) => Helpers::e($v);
     </div>
     <div class="hero-actions">
         <a class="btn light" href="?page=logs">Xem nhật ký</a>
-        <a class="btn primary" href="?page=users">＋ Quản lý tài khoản</a>
+        <a class="btn primary" href="?page=users">♙ Quản lý tài khoản</a>
     </div>
 </section>
 

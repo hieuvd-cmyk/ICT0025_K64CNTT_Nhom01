@@ -1,9 +1,13 @@
 document.addEventListener('DOMContentLoaded', () => {
+  if (window.__taskStatusBound) return;
+  window.__taskStatusBound = true;
+
   const ajax = window.TaskFlowAjax;
   if (!ajax) return;
 
   document.querySelectorAll('.status-btn').forEach((btn) => {
     btn.addEventListener('click', async () => {
+      if (btn.disabled) return;
       const old = btn.textContent;
       btn.disabled = true;
       try {

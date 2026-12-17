@@ -107,3 +107,63 @@ input,select,textarea{border-color:#e2e5ee!important;border-radius:9px!important
 .admin-recent-tasks { margin-top: 18px; }
 @media (max-width: 1000px) { .admin-management-grid { grid-template-columns: 1fr; } }
 @media (max-width: 760px) { .admin-stats { grid-template-columns: repeat(2,minmax(0,1fr)); } .admin-hero { gap: 12px; } }
+
+/* Notifications V1 */
+.tf-notif-link{display:flex;align-items:center;justify-content:space-between;width:100%;gap:10px}
+.tf-notif-badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#d95361;color:#fff;font-size:11px;font-weight:700;line-height:1}
+.tf-bell-btn{position:relative;display:inline-grid;place-items:center;width:36px;height:36px;border:1px solid var(--tf-border);border-radius:10px;background:#fff;color:#4f556b;font-size:16px;cursor:pointer;text-decoration:none}
+.tf-bell-btn:hover{border-color:#d8d5fc;color:var(--tf-primary);background:#fafaff}
+.tf-bell-btn .tf-notif-badge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;font-size:10px}
+.tf-notif-bar{position:relative;display:flex;justify-content:flex-end;margin-bottom:10px}
+.tf-notif-popover{position:absolute;top:44px;right:0;z-index:200;width:min(360px,92vw);background:#fff;border:1px solid var(--tf-border);border-radius:14px;box-shadow:0 14px 36px rgba(24,28,55,.14);overflow:hidden}
+.tf-popover-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--tf-border);font-size:13px}
+.tf-popover-head a{color:var(--tf-primary);font-weight:600;text-decoration:none;font-size:12px}
+.tf-popover-list{list-style:none;margin:0;padding:0;max-height:340px;overflow-y:auto}
+.tf-popover-list li{border-bottom:1px solid #f2f3f8}
+.tf-popover-list li:last-child{border-bottom:0}
+.tf-popover-list li.is-unread{background:#f7f6ff}
+.tf-popover-list a{display:grid;gap:3px;padding:11px 14px;text-decoration:none;color:var(--tf-ink)}
+.tf-popover-list a:hover{background:#f2f1ff}
+.tf-popover-list strong{font-size:13px}
+.tf-popover-list span{font-size:12px;color:#5d6278}
+.tf-popover-list small{font-size:11px;color:var(--tf-muted)}
+.tf-popover-empty{padding:20px 14px;text-align:center;color:var(--tf-muted);font-size:12.5px}
+.tf-notif-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:18px;margin-top:18px;align-items:start}
+.tf-notif-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tf-notif-history{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.tf-notif-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 14px;border:1px solid var(--tf-border);border-radius:12px;background:#fcfcfe}
+.tf-notif-row.is-unread{background:#f6f5ff;border-color:#d8d5fc}
+.tf-notif-row-body{display:grid;gap:4px;min-width:0}
+.tf-notif-row-body strong{display:flex;align-items:center;gap:7px;font-size:14px;color:#282c42}
+.tf-notif-row-body p{margin:0;font-size:13px;color:#52586e}
+.tf-notif-dot{width:8px;height:8px;border-radius:50%;background:var(--tf-primary);flex-shrink:0}
+.tf-notif-settings-form{display:grid;gap:12px;margin-top:14px}
+.tf-channel-item{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid var(--tf-border);border-radius:11px;background:#fcfcfe;cursor:pointer}
+.tf-channel-item input{width:auto!important;margin-top:3px}
+.tf-channel-item div{display:grid;gap:3px}
+.tf-channel-item strong{font-size:13px;color:#282c42}
+.tf-channel-item span{font-size:12px;color:var(--tf-muted);line-height:1.45}
+.tf-notif-toast{position:fixed;right:20px;bottom:20px;z-index:300;display:grid;gap:3px;max-width:320px;padding:12px 15px;background:#20243a;color:#fff;font-size:13px}
+@media(max-width:960px){.tf-notif-layout{grid-template-columns:1fr}.tf-notif-row{flex-direction:column;align-items:flex-start}}
+/* Vá badge ẩn & căn đều icon menu Thông báo */
+.tf-notif-badge[hidden],.tf-notif-popover[hidden]{display:none!important}
+.side-nav a.tf-notif-link{justify-content:space-between;width:100%;gap:10px}
+.tf-notif-link>span:first-child{display:inline-flex;align-items:center;gap:12px}
+/* Sửa triệt để lỗi đường kẻ và nút Sửa/Xóa bị nhảy lên cao */
+td.actions {
+    display: table-cell !important;
+    vertical-align: middle !important;
+    white-space: nowrap !important;
+    height: auto !important;
+    min-height: 0 !important;
+}
+td.actions .btn,
+td.actions form {
+    display: inline-flex !important;
+    align-items: center !important;
+    vertical-align: middle !important;
+    margin: 0 4px 0 0 !important;
+}
+td.actions form:last-child {
+    margin-right: 0 !important;
+}

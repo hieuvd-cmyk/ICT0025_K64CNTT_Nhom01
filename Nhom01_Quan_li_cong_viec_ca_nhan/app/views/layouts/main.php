@@ -14,7 +14,7 @@ $isActive = static fn(array $pages): bool => in_array($activePage, $pages, true)
 </head><body>
 <?php if ($currentUser): ?>
 <div class="app-shell"><aside class="sidebar" id="app-sidebar">
-<a class="brand brand-mark" href="?page=dashboard"><span class="brand-icon">✓</span><span>TaskFlow<small>PERSONAL WORKSPACE</small></span></a>
+<a class="brand brand-mark" href="?page=dashboard"><span class="brand-icon">✓</span><span>TaskFlow<small><?= $isAdmin ? 'ADMINISTRATION' : 'PERSONAL WORKSPACE' ?></small></span></a>
 <?php if ($isAdmin): ?>
 <div class="sidebar-label">TRUNG TÂM QUẢN TRỊ</div>
 <nav class="side-nav" aria-label="Điều hướng quản trị">
@@ -29,6 +29,7 @@ $isActive = static fn(array $pages): bool => in_array($activePage, $pages, true)
 <a class="<?= $isActive(['tasks','create','edit']) ? 'active' : '' ?>" href="?page=tasks"><span class="nav-icon">☷</span>Tất cả công việc</a>
 <a class="<?= $isActive(['projects','project_form']) ? 'active' : '' ?>" href="?page=projects"><span class="nav-icon">▣</span>Dự án</a>
 <a class="<?= $isActive(['labels','label_form','task_labels']) ? 'active' : '' ?>" href="?page=labels"><span class="nav-icon">◇</span>Nhãn công việc</a>
+<a class="<?= $isActive(['notifications']) ? 'active' : '' ?>" href="?page=notifications"><span class="nav-icon">🔔</span>Thông báo</a>
 </nav>
 <div class="sidebar-label sidebar-label-spaced">DỮ LIỆU</div>
 <nav class="side-nav">
@@ -48,5 +49,10 @@ $isActive = static fn(array $pages): bool => in_array($activePage, $pages, true)
 <main class="container"><?php if (!empty($flash)): ?><div class="notice"><span><?= $e($flash) ?></span><button type="button" class="notice-close" aria-label="Đóng">×</button></div><?php endif; ?><?= $content ?></main>
 <footer class="app-footer">TaskFlow <span>·</span> Không gian làm việc cá nhân của bạn</footer></div></div>
 <?php else: ?><header class="auth-top"><a class="brand" href="?page=login"><span class="brand-icon">✓</span> TaskFlow</a></header><main class="container auth-container"><?php if (!empty($flash)): ?><div class="notice"><span><?= $e($flash) ?></span><button type="button" class="notice-close" aria-label="Đóng">×</button></div><?php endif; ?><?= $content ?></main><?php endif; ?>
-<div id="toast-container" class="toast-container"></div><script src="assets/js/main.js"></script><script src="assets/js/ajax.js"></script><script src="assets/js/task-ajax.js"></script><script src="assets/js/modern.js"></script>
+<div id="toast-container" class="toast-container"></div>
+<script src="assets/js/main.js"></script>
+<script src="assets/js/ajax.js"></script>
+<script src="assets/js/task-ajax.js"></script>
+<script src="assets/js/modern.js"></script>
+<script src="assets/js/notifications.js"></script>
 </body></html>

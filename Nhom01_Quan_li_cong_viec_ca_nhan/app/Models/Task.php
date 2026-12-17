@@ -33,12 +33,17 @@ final class Task extends Model
             $params[] = (int)$filters['project_id'];
         }
 
-        $sql = 'SELECT t.id, t.user_id, t.project_id, t.title, t.description, t.priority, t.status,
+        $sql = "SELECT t.id, t.user_id, t.project_id, t.title, t.description, t.priority, t.status,
                        t.start_date, t.due_date, t.created_at, t.updated_at,
-                       u.full_name AS owner, p.name AS project_name
+                       u.full_name AS owner, p.name AS project_name,
+                       (SELECT r.remind_at
+                        FROM reminders r
+                        WHERE r.task_id = t.id AND r.status <> 'Đã hủy'
+                        ORDER BY r.remind_at ASC
+                        LIMIT 1) AS remind_at
                 FROM tasks t
                 JOIN users u ON u.id = t.user_id
-                LEFT JOIN projects p ON p.id = t.project_id'
+                LEFT JOIN projects p ON p.id = t.project_id"
             . ($where ? ' WHERE ' . implode(' AND ', $where) : '')
             . ' ORDER BY t.due_date IS NULL, t.due_date ASC, t.id DESC';
 
@@ -156,24 +161,62 @@ final class Task extends Model
         ]);
     }
 
-    public function upcomingWithinDays(int $userId, bool $isAdmin = false, int $days = 7, int $limit = 6): array
+      public function upcomingWithinDays(int $userId, bool $isAdmin = false, int $days = 7, int $limit = 6): array
     {
-        $where = "t.user_id = ? AND t.status <> 'Hoàn thành' AND t.due_date IS NOT NULL AND t.due_date <= DATE_ADD(CURDATE(), INTERVAL ? DAY)";
-        $sql = "SELECT t.*, u.full_name AS owner
-                FROM tasks t JOIN users u ON u.id = t.user_id
-                WHERE {$where}
-                ORDER BY t.due_date ASC, t.id DESC
+        $sql = "SELECT t.*, u.full_name AS owner,
+                       (SELECT r.remind_at
+                        FROM reminders r
+                        WHERE r.task_id = t.id AND r.status <> 'Đã hủy'
+                        ORDER BY r.remind_at ASC
+                        LIMIT 1) AS remind_at
+                FROM tasks t
+                JOIN users u ON u.id = t.user_id
+                WHERE t.user_id = ?
+                  AND t.status <> 'Hoàn thành'
+                  AND (
+                      (t.due_date IS NOT NULL AND t.due_date <= DATE_ADD(CURDATE(), INTERVAL ? DAY))
+                      OR (t.due_date IS NULL AND EXISTS (
+                          SELECT 1 FROM reminders r
+                          WHERE r.task_id = t.id
+                            AND r.status <> 'Đã hủy'
+                            AND DATE(r.remind_at) <= DATE_ADD(CURDATE(), INTERVAL ? DAY)
+                      ))
+                  )
+                ORDER BY COALESCE(t.due_date, (
+                    SELECT DATE(r.remind_at)
+                    FROM reminders r
+                    WHERE r.task_id = t.id AND r.status <> 'Đã hủy'
+                    ORDER BY r.remind_at ASC
+                    LIMIT 1
+                )) ASC, t.id DESC
                 LIMIT {$limit}";
         $st = $this->db->prepare($sql);
-        $st->execute([$userId, $days]);
+        $st->execute([$userId, $days, $days]);
         return $st->fetchAll();
     }
 
-    public function todayTasks(int $userId, bool $isAdmin = false, int $limit = 8): array
+        public function todayTasks(int $userId, bool $isAdmin = false, int $limit = 8): array
     {
-        $where = "t.user_id = ? AND t.status <> 'Hoàn thành' AND (t.due_date = CURDATE() OR (t.start_date IS NOT NULL AND t.start_date <= CURDATE() AND (t.due_date IS NULL OR t.due_date >= CURDATE())))";
-        $sql = "SELECT t.*, p.name AS project_name FROM tasks t LEFT JOIN projects p ON p.id = t.project_id
-                WHERE {$where}
+        $sql = "SELECT t.*, p.name AS project_name,
+                       (SELECT r.remind_at
+                        FROM reminders r
+                        WHERE r.task_id = t.id AND r.status <> 'Đã hủy'
+                        ORDER BY r.remind_at ASC
+                        LIMIT 1) AS remind_at
+                FROM tasks t
+                LEFT JOIN projects p ON p.id = t.project_id
+                WHERE t.user_id = ?
+                  AND t.status <> 'Hoàn thành'
+                  AND (
+                      t.due_date = CURDATE()
+                      OR (t.start_date IS NOT NULL AND t.start_date <= CURDATE() AND (t.due_date IS NULL OR t.due_date >= CURDATE()))
+                      OR EXISTS (
+                          SELECT 1 FROM reminders r
+                          WHERE r.task_id = t.id
+                            AND r.status <> 'Đã hủy'
+                            AND DATE(r.remind_at) = CURDATE()
+                      )
+                  )
                 ORDER BY CASE t.priority WHEN 'Cao' THEN 1 WHEN 'Trung bình' THEN 2 ELSE 3 END,
                          t.due_date IS NULL, t.due_date ASC
                 LIMIT " . max(1, min(30, $limit));

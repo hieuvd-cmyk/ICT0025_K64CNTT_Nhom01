@@ -9,6 +9,8 @@ use App\Controllers\ProfileController;
 use App\Controllers\ProjectController;
 use App\Controllers\TaskController;
 use App\Core\Router;
+use App\Controllers\NotificationController;
+
 
 return static function (Router $router): void {
     // Auth
@@ -61,5 +63,15 @@ return static function (Router $router): void {
     $router->post('admin_toggle_role', [AdminController::class, 'toggleRole']);
     $router->post('admin_delete_user', [AdminController::class, 'deleteUser']);
     $router->get('logs', [AdminController::class, 'logs']);
+
+    // Notifications V1
+    $router->get('notifications', [NotificationController::class, 'index']);
+    $router->post('ajax_notifications_poll', [NotificationController::class, 'ajaxPoll']);
+    $router->post('ajax_notification_read', [NotificationController::class, 'ajaxRead']);
+    $router->post('notification_read_all', [NotificationController::class, 'markAllRead']);
+    $router->post('notification_delete', [NotificationController::class, 'delete']);
+    $router->post('notification_delete_read', [NotificationController::class, 'deleteRead']);
+    $router->post('notification_settings', [NotificationController::class, 'saveSettings']);
+
 
 };

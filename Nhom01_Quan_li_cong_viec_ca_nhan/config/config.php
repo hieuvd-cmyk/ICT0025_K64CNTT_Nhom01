@@ -12,8 +12,8 @@ if ($isProduction && (!$dbPassword || !$env('DB_USER') || !$env('DB_NAME') || !$
 
 define('MAIL_HOST', $env('MAIL_HOST', 'smtp.gmail.com'));
 define('MAIL_PORT', (int)$env('MAIL_PORT', '587'));
-define('MAIL_USER', $env('MAIL_USER', ''));
-define('MAIL_PASS', $env('MAIL_PASS', ''));
+define('MAIL_USER', $env('MAIL_USER', 'taskflownhom01@gmail.com'));
+define('MAIL_PASS', $env('MAIL_PASS', 'vpnpxffherspjfpe'));
 define('MAIL_FROM_NAME', $env('MAIL_FROM_NAME', 'TaskFlow - Nhắc nhở công việc'));
 define('APP_KEY', (string)$appKey);
 

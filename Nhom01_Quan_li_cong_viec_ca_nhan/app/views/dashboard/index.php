@@ -6,7 +6,8 @@ $nowTs = time();
 ?>
 <section class="hero hero-modern">
     <div>
-        <div class="eyebrow">KHÔNG GIAN CỦA BẠN</div><h1>Tổng quan công việc</h1>
+        <div class="eyebrow">KHÔNG GIAN CỦA BẠN</div>
+        <h1>Tổng quan công việc</h1>
         <p class="muted">Xin chào <?= $e($currentUser['name']) ?>! Hãy cùng hoàn thành những việc quan trọng hôm nay.</p>
     </div>
     <div class="hero-actions">
@@ -34,9 +35,51 @@ $nowTs = time();
     </div>
 </div>
 
-<section class="card my-day-card"><div class="section-head"><div><div class="eyebrow">BẮT ĐẦU TỪ NHỮNG ĐIỀU QUAN TRỌNG</div><h2>Việc cần làm hôm nay</h2><p class="muted small">Các công việc đang thực hiện hoặc đến hạn trong ngày hôm nay.</p></div><a class="btn primary" href="?page=create">＋ Tạo công việc</a></div>
-<?php if (empty($todayTasks)): ?><div class="empty-state"><div class="empty-state-icon">✓</div><strong>Bạn đã sẵn sàng cho hôm nay!</strong><p>Hiện chưa có công việc nào cần xử lý trong ngày. Bạn có thể thêm một nhiệm vụ mới hoặc xem toàn bộ danh sách.</p><a class="link-more" href="?page=tasks">Xem tất cả công việc →</a></div>
-<?php else: ?><ul class="dash-list today-list"><?php foreach ($todayTasks as $t): ?><li class="dash-item"><div class="dash-item-main"><a class="dash-title" href="?page=edit&id=<?= $e($t['id']) ?>"><?= $e($t['title']) ?></a><div class="dash-meta"><span class="pill <?= $t['priority'] === 'Cao' ? 'high' : ($t['priority'] === 'Thấp' ? 'low' : '') ?>"><?= $e($t['priority']) ?></span><?php if (!empty($t['project_name'])): ?><span class="muted small"><?= $e($t['project_name']) ?></span><?php endif; ?><?php if (!empty($t['due_date'])): ?><span class="due-tag">Hạn <?= $e(date('d/m/Y', strtotime($t['due_date']))) ?></span><?php endif; ?></div></div><a class="btn tiny light" href="?page=edit&id=<?= $e($t['id']) ?>">Cập nhật</a></li><?php endforeach; ?></ul><?php endif; ?></section>
+<section class="card my-day-card">
+    <div class="section-head">
+        <div>
+            <div class="eyebrow">BẮT ĐẦU TỪ NHỮNG ĐIỀU QUAN TRỌNG</div>
+            <h2>Việc cần làm hôm nay</h2>
+            <p class="muted small">Các công việc đang thực hiện hoặc đến hạn trong ngày hôm nay.</p>
+        </div>
+        <a class="btn primary" href="?page=create">＋ Tạo công việc</a>
+    </div>
+
+    <?php if (empty($todayTasks)): ?>
+        <div class="empty-state">
+            <div class="empty-state-icon">✓</div>
+            <strong>Bạn đã sẵn sàng cho hôm nay!</strong>
+            <p>Hiện chưa có công việc nào cần xử lý trong ngày. Bạn có thể thêm một nhiệm vụ mới hoặc xem toàn bộ danh sách.</p>
+            <a class="link-more" href="?page=tasks">Xem tất cả công việc →</a>
+        </div>
+    <?php else: ?>
+        <ul class="dash-list today-list">
+            <?php foreach ($todayTasks as $t): ?>
+                <li class="dash-item">
+                    <div class="dash-item-main">
+                        <a class="dash-title" href="?page=edit&id=<?= $e($t['id']) ?>">
+                            <?= $e($t['title']) ?>
+                        </a>
+                        <div class="dash-meta">
+                            <span class="pill <?= $t['priority'] === 'Cao' ? 'high' : ($t['priority'] === 'Thấp' ? 'low' : '') ?>">
+                                <?= $e($t['priority']) ?>
+                            </span>
+                            <?php if (!empty($t['project_name'])): ?>
+                                <span class="muted small"><?= $e($t['project_name']) ?></span>
+                            <?php endif; ?>
+                            <?php if (!empty($t['due_date'])): ?>
+                                <span class="due-tag">Hạn <?= $e(date('d/m/Y', strtotime((string)$t['due_date']))) ?></span>
+                            <?php elseif (!empty($t['remind_at'])): ?>
+                                <span class="due-tag">⏰ <?= $e(date('d/m/Y H:i', strtotime((string)$t['remind_at']))) ?></span>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                    <a class="btn tiny light" href="?page=edit&id=<?= $e($t['id']) ?>">Cập nhật</a>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+</section>
 
 <div class="dash-grid">
     <section class="card">
@@ -90,7 +133,11 @@ $nowTs = time();
         <?php else: ?>
             <ul class="dash-list">
                 <?php foreach ($upcomingTasks as $t):
-                    $isOverdue = $t['due_date'] < $today;
+                    $hasDue = !empty($t['due_date']);
+                    $hasRemind = !empty($t['remind_at']);
+                    $isOverdue = $hasDue
+                        ? ($t['due_date'] < $today)
+                        : ($hasRemind && strtotime((string)$t['remind_at']) <= $nowTs);
                     $statusClass = $t['status'] === 'Hoàn thành' ? 'status-done' : ($t['status'] === 'Đang thực hiện' ? 'status-doing' : '');
                 ?>
                     <li class="dash-item">
@@ -98,9 +145,15 @@ $nowTs = time();
                             <a class="dash-title" href="?page=edit&id=<?= $e($t['id']) ?>"><?= $e($t['title']) ?></a>
                             <div class="dash-meta">
                                 <span class="pill <?= $t['priority'] === 'Cao' ? 'high' : ($t['priority'] === 'Thấp' ? 'low' : '') ?>"><?= $e($t['priority']) ?></span>
-                                <span class="due-tag <?= $isOverdue ? 'overdue' : 'soon' ?>">
-                                    <?= $isOverdue ? 'Quá hạn: ' : 'Hạn: ' ?><?= $e($t['due_date']) ?>
-                                </span>
+                                <?php if ($hasDue): ?>
+                                    <span class="due-tag <?= $isOverdue ? 'overdue' : 'soon' ?>">
+                                        <?= $isOverdue ? 'Quá hạn: ' : 'Hạn: ' ?><?= $e(date('d/m/Y', strtotime((string)$t['due_date']))) ?>
+                                    </span>
+                                <?php elseif ($hasRemind): ?>
+                                    <span class="due-tag <?= $isOverdue ? 'overdue' : 'soon' ?>">
+                                        <?= $isOverdue ? 'Quá giờ: ' : 'Nhắc: ' ?><?= $e(date('d/m/Y H:i', strtotime((string)$t['remind_at']))) ?>
+                                    </span>
+                                <?php endif; ?>
                             </div>
                         </div>
                         <button class="status-btn <?= $statusClass ?>" data-id="<?= $e($t['id']) ?>" data-csrf="<?= $e($csrf) ?>"><?= $e($t['status']) ?></button>
@@ -141,5 +194,3 @@ $nowTs = time();
         <?php endif; ?>
     </section>
 </div>
-<script src="assets/js/ajax.js"></script>
-<script src="assets/js/task-ajax.js"></script>

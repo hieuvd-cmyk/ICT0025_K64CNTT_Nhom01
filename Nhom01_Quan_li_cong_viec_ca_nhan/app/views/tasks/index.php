@@ -82,7 +82,15 @@ $e = static fn($v) => Helpers::e($v);
                         <?php if ($isAdmin): ?><td><?= $e($t['owner']) ?></td><?php endif; ?>
                         <td><span class="pill <?= $t['priority'] === 'Cao' ? 'high' : ($t['priority'] === 'Thấp' ? 'low' : '') ?>"><?= $e($t['priority']) ?></span></td>
                         <td><button class="status-btn" data-id="<?= $e($t['id']) ?>" data-csrf="<?= $e($csrf) ?>"><?= $e($t['status']) ?></button></td>
-                        <td><?= $e($t['due_date'] ?: '—') ?></td>
+                        <td>
+    <?php if (!empty($t['due_date'])): ?>
+        <?= $e(date('d/m/Y', strtotime((string)$t['due_date']))) ?>
+    <?php elseif (!empty($t['remind_at'])): ?>
+        <span class="muted small" title="Thời gian nhắc nhở">⏰ <?= $e(date('d/m/Y H:i', strtotime((string)$t['remind_at']))) ?></span>
+    <?php else: ?>
+        —
+    <?php endif; ?>
+                        </td>
                         <td class="actions">
                             <a href="?page=edit&id=<?= $e($t['id']) ?>" class="btn tiny light">Sửa</a>
                             <form method="post" onsubmit="return confirm('Bạn có chắc muốn xóa công việc này?')">
@@ -98,4 +106,4 @@ $e = static fn($v) => Helpers::e($v);
         </div>
     <?php endif; ?>
 </section>
-<script src="assets/js/task-ajax.js"></script>
+

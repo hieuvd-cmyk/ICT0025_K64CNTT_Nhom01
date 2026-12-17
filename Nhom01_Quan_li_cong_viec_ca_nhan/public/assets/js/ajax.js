@@ -69,43 +69,15 @@
     });
   }
 
-  async function checkDueReminders() {
-    const meta = document.querySelector('meta[name="csrf-token"]');
-    const fallback = document.querySelector('[data-csrf], input[name="csrf"]');
-    const csrf = meta ? meta.content : (fallback ? (fallback.dataset.csrf || fallback.value) : '');
-    if (!csrf) return;
-
-    try {
-      const data = await postAjax({
-        action: 'ajax_due_notify',
-        csrf,
-      });
-      if (Array.isArray(data.sent)) {
-        data.sent.forEach((item) => {
-          showToast('📧 Đã gửi nhắc nhở "' + item.title + '" về ' + item.email, 'success');
-          const btn = document.querySelector('.reminder-status-btn[data-id="' + item.id + '"]');
-          if (btn) {
-            const row = btn.closest('[data-reminder-row]');
-            const badge = row ? row.querySelector('[data-reminder-badge]') : null;
-            if (badge) {
-              badge.textContent = 'Đã nhắc';
-              badge.className = 'pill low';
-              row.querySelectorAll('.reminder-status-btn').forEach((b) => b.remove());
-            } else if (row) {
-              row.remove();
-            }
-          }
-        });
-      }
-    } catch (_) {
-      // Bỏ qua khi đang ở trang đăng nhập/đăng ký
-    }
-  }
+  /* Tạm tắt luồng ajax_due_notify cũ để tránh gửi email tự phát và trùng toast; sẽ nối vào V4 khi đã kiểm soát opt-in */
+  // async function checkDueReminders() { ... }
 
   window.TaskFlowAjax = { postAjax, showToast };
   document.addEventListener('DOMContentLoaded', () => {
+     if (window.__reminderBound) return;
+    window.__reminderBound = true;
     bindReminderButtons();
-    checkDueReminders();
-    setInterval(checkDueReminders, 20000);
   });
 })();
+
+
