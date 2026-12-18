@@ -31,3 +31,17 @@ $av = !empty($currentUser['avatar']) ? 'uploads/avatars/' . $e($currentUser['ava
         <button class="btn primary" name="action" value="change_password">Cập nhật mật khẩu</button>
     </form>
 </section>
+
+<section class="card formcard" style="margin-top:18px;">
+    <h2>Mã khôi phục mật khẩu</h2>
+    <p class="muted">Tạo mã khôi phục để sử dụng khi quên mật khẩu. Mỗi mã chỉ dùng được một lần; tạo mã mới sẽ vô hiệu hóa mã cũ.</p>
+    <?php if (!empty($_SESSION['new_recovery_code'])): ?>
+        <p><strong>Mã khôi phục mới (hãy lưu lại ngay):</strong></p>
+        <p style="font-size:20px;letter-spacing:2px;overflow-wrap:anywhere;"><?= $e($_SESSION['new_recovery_code']) ?></p>
+        <?php unset($_SESSION['new_recovery_code']); ?>
+    <?php endif; ?>
+    <form method="post" action="?page=profile">
+        <input type="hidden" name="csrf" value="<?= $e($csrf) ?>">
+        <button class="btn primary" name="action" value="generate_recovery_code">Tạo / cấp lại mã khôi phục</button>
+    </form>
+</section>

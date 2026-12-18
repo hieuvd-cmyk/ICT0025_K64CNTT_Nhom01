@@ -16,6 +16,10 @@ return static function (Router $router): void {
     // Auth
     $router->get('login', [AuthController::class, 'showLogin']);
     $router->post('login', [AuthController::class, 'login']);
+    $router->get('forgot_password', [AuthController::class, 'showForgotPassword']);
+    $router->post('forgot_password', [AuthController::class, 'sendResetLink']);
+    $router->get('verify_reset_otp', [AuthController::class, 'showVerifyResetOtp']);
+    $router->post('verify_reset_otp', [AuthController::class, 'verifyResetOtp']);
     $router->get('register', [AuthController::class, 'showRegister']);
     $router->post('register', [AuthController::class, 'register']);
     $router->post('logout', [AuthController::class, 'logout']);
@@ -57,6 +61,7 @@ return static function (Router $router): void {
     $router->get('profile', [ProfileController::class, 'index']);
     $router->post('upload_avatar', [ProfileController::class, 'uploadAvatar']);
     $router->post('change_password', [ProfileController::class, 'changePassword']);
+    $router->post('generate_recovery_code', [ProfileController::class, 'generateRecoveryCode']);
 
     // Admin
     $router->get('users', [AdminController::class, 'users']);

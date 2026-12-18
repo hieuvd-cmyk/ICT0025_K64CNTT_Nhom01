@@ -24,7 +24,9 @@ final class AuthController extends Controller
         if (Helpers::user()) {
             $this->redirect('?page=dashboard');
         }
-        $this->render('auth/login', ['title' => 'Đăng nhập']);
+        $recoveryCode = $_SESSION['new_recovery_code'] ?? null;
+        unset($_SESSION['new_recovery_code']);
+        $this->render('auth/login', ['title' => 'Đăng nhập', 'newRecoveryCode' => $recoveryCode]);
     }
 
     public function login(): void
@@ -107,6 +109,79 @@ final class AuthController extends Controller
         $this->redirect('?page=login');
     }
 
+
+    public function showForgotPassword(): void
+    {
+        if (Helpers::user()) {
+            $this->redirect('?page=dashboard');
+        }
+        $this->render('auth/forgot_password', ['title' => 'Khôi phục mật khẩu']);
+    }
+
+    public function sendResetLink(): void
+    {
+        // Endpoint được giữ tên cũ để không phải thay đổi luồng Router.
+        $this->requireCsrf();
+        $email = mb_strtolower(trim((string)($_POST['email'] ?? '')), 'UTF-8');
+        $recoveryCode = strtoupper(trim((string)($_POST['recovery_code'] ?? '')));
+        $password = (string)($_POST['password'] ?? '');
+        $confirm = (string)($_POST['confirm_password'] ?? '');
+
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 190
+            || !preg_match('/^[A-F0-9]{24}$/', $recoveryCode)
+            || strlen($password) < 12 || strlen($password) > 200 || $password !== $confirm) {
+            Helpers::flash('Thông tin chưa hợp lệ. Kiểm tra email, mã khôi phục và mật khẩu (ít nhất 12 ký tự).');
+            $this->redirect('?page=forgot_password');
+        }
+
+        $ipHash = hash_hmac('sha256', (string)($_SERVER['REMOTE_ADDR'] ?? 'unknown'), APP_KEY);
+        $limit = $this->db->prepare(
+            "SELECT COUNT(*) FROM password_recovery_attempts
+             WHERE (email = ? OR ip_hash = ?) AND attempted_at >= (NOW() - INTERVAL 15 MINUTE)"
+        );
+        $limit->execute([$email, $ipHash]);
+        if ((int)$limit->fetchColumn() >= 5) {
+            Helpers::flash('Bạn đã thử quá nhiều lần. Vui lòng thử lại sau 15 phút.');
+            $this->redirect('?page=forgot_password');
+        }
+
+        $u = $this->users->findByEmail($email);
+        $valid = $u && (int)($u['is_active'] ?? 1) === 1
+            && !empty($u['recovery_code_hash'])
+            && password_verify($recoveryCode, (string)$u['recovery_code_hash']);
+
+        if (!$valid) {
+            $attempt = $this->db->prepare('INSERT INTO password_recovery_attempts (email, ip_hash) VALUES (?, ?)');
+            $attempt->execute([$email, $ipHash]);
+            Helpers::log('PASSWORD_RECOVERY_FAIL', 'Mã khôi phục không hợp lệ');
+            Helpers::flash('Email hoặc mã khôi phục không chính xác.');
+            $this->redirect('?page=forgot_password');
+        }
+
+        $this->db->beginTransaction();
+        try {
+            // Mã khôi phục chỉ dùng một lần; khóa dòng để tránh dùng đồng thời.
+            $lock = $this->db->prepare('SELECT recovery_code_hash FROM users WHERE id = ? FOR UPDATE');
+            $lock->execute([(int)$u['id']]);
+            $currentHash = (string)$lock->fetchColumn();
+            if (!$currentHash || !password_verify($recoveryCode, $currentHash)) {
+                throw new \RuntimeException('Recovery code already used');
+            }
+            $this->users->updatePassword((int)$u['id'], $password);
+            $clear = $this->db->prepare('UPDATE users SET recovery_code_hash = NULL WHERE id = ?');
+            $clear->execute([(int)$u['id']]);
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) $this->db->rollBack();
+            Helpers::flash('Không thể khôi phục mật khẩu lúc này. Vui lòng thử lại.');
+            $this->redirect('?page=forgot_password');
+        }
+
+        Helpers::log('PASSWORD_RECOVERY_SUCCESS', 'Đặt lại mật khẩu bằng mã khôi phục');
+        Helpers::flash('Đổi mật khẩu thành công. Hãy đăng nhập bằng mật khẩu mới.');
+        $this->redirect('?page=login');
+    }
+
     public function showRegister(): void
     {
         if (Helpers::user()) {
@@ -133,9 +208,12 @@ final class AuthController extends Controller
         }
 
         try {
-            $this->users->create($name, $email, $password, 2);
+            $userId = $this->users->create($name, $email, $password, 2);
+            $recoveryCode = strtoupper(bin2hex(random_bytes(12)));
+            $this->users->setRecoveryCode($userId, $recoveryCode);
+            $_SESSION['new_recovery_code'] = $recoveryCode;
             Helpers::log('REGISTER', 'Tạo tài khoản mới');
-            Helpers::flash('Đăng ký thành công. Hãy đăng nhập.');
+            Helpers::flash('Đăng ký thành công. Hãy lưu mã khôi phục được hiển thị bên dưới trước khi đăng nhập.');
             $this->redirect('?page=login');
         } catch (PDOException $e) {
             Helpers::flash('Email đã được sử dụng hoặc dữ liệu không hợp lệ.');

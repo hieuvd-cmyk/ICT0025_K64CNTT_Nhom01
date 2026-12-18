@@ -49,6 +49,12 @@ final class User extends Model
         return (int)$this->db->lastInsertId();
     }
 
+    public function setRecoveryCode(int $userId, string $recoveryCode): bool
+    {
+        $st = $this->db->prepare('UPDATE users SET recovery_code_hash = ? WHERE id = ?');
+        return $st->execute([password_hash($recoveryCode, PASSWORD_DEFAULT), $userId]);
+    }
+
     public function updatePassword(int $userId, string $newPassword): bool
     {
         $st = $this->db->prepare('UPDATE users SET password_hash = ?, auth_version = auth_version + 1 WHERE id = ?');

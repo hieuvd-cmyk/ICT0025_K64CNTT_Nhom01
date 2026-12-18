@@ -34,6 +34,7 @@ CREATE TABLE `users` (
   `full_name` VARCHAR(120) NOT NULL,
   `email` VARCHAR(190) NOT NULL,
   `password_hash` VARCHAR(255) NOT NULL,
+  `recovery_code_hash` VARCHAR(255) DEFAULT NULL,
   `avatar` VARCHAR(255) DEFAULT NULL,
   `is_active` TINYINT(1) NOT NULL DEFAULT 1,
   `auth_version` INT(10) UNSIGNED NOT NULL DEFAULT 0,

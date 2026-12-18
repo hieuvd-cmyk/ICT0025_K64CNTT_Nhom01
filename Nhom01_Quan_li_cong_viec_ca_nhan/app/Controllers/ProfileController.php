@@ -57,6 +57,18 @@ final class ProfileController extends Controller
         $this->redirect('?page=profile');
     }
 
+    public function generateRecoveryCode(): void
+    {
+        $user = $this->requireAuth();
+        $this->requireCsrf();
+        $code = strtoupper(bin2hex(random_bytes(12)));
+        $this->users->setRecoveryCode((int)$user['id'], $code);
+        $_SESSION['new_recovery_code'] = $code;
+        Helpers::log('RECOVERY_CODE_REGENERATED', 'Người dùng tạo lại mã khôi phục');
+        Helpers::flash('Đã tạo mã khôi phục mới. Hãy lưu mã ngay; mã cũ đã mất hiệu lực.');
+        $this->redirect('?page=profile');
+    }
+
     public function uploadAvatar(): void
     {
         $user = $this->requireAuth();
