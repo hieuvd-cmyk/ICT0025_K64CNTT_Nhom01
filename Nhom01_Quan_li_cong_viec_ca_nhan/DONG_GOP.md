@@ -70,7 +70,33 @@
 - Slide, video giới thiệu và demo, trình bày: [mỗi người ghi phần mình đảm nhận].
 - Phiếu tự đánh giá và phiếu đánh giá chéo: mỗi người tự nộp theo hướng dẫn.
 
-## 6. Nguồn, hỗ trợ AI và cách kiểm chứng
-- Công cụ AI: Claude (Anthropic), ngày 19/12/2026, dùng để soạn khung báo cáo, mô tả CSDL, vẽ sơ đồ ERD/UML, rà soát báo cáo và tệp cấu hình, soạn `database.sql` dữ liệu giả cùng hai tệp phân công này.
-- Cách kiểm chứng: từng thành viên đối chiếu nội dung với mã nguồn, CSDL và sản phẩm chạy thật; phần không khớp đã bị sửa hoặc loại bỏ.
-- Nếu dùng AI cho mã nguồn hoặc phần khác, ghi bổ sung tại đây: [công cụ, ngày, phần tiếp nhận, cách kiểm tra].
+## 6. Nguồn, hỗ trợ AI 
+- Công cụ AI: Nhóm sử dụng đồng thời ba công cụ AI là Claude (Anthropic), ChatGPT (OpenAI) và Gemini (Google), với mức độ sử dụng nhiều trong suốt quá trình thực hiện. Do các thành viên trao đổi qua lại giữa ba công cụ, tham khảo kết quả của công cụ này để hỏi tiếp công cụ khác, rồi tự chỉnh sửa, bổ sung và phát triển thêm ý tưởng, nhóm không thể tách riêng đóng góp của từng công cụ cho từng phần. Vì vậy nhóm khai báo chung như sau.
+
+- Nội dung đã nhờ AI hỗ trợ:
+
+Gợi ý ý tưởng, cấu trúc chức năng và cách tổ chức mã theo mô hình MVC.
+
+Viết thử, giải thích, sửa lỗi mã nguồn PHP, SQL, JavaScript, CSS cho các phần ...
+
+Thiết kế và mô tả cơ sở dữ liệu; vẽ sơ đồ ERD và UML từ database.sql, tệp cấu hình và ghi chú bản vá.
+
+Soạn khung báo cáo theo mẫu, viết và chỉnh sửa văn bản mô tả.
+
+Rà soát bảo mật, rà soát báo cáo đối chiếu với mã nguồn.
+Soạn database.sql với dữ liệu giả, PHAN_CONG.md, DONG_GOP.md.
+
+- Cách nhóm xử lý kết quả của AI: Nhóm không dùng nguyên văn kết quả. Các thành viên đọc, chỉnh sửa, bổ sung, loại bỏ phần không phù hợp hoặc không khớp mã nguồn thực tế.
+
+- Cách kiểm chứng:
+
+Đối chiếu nội dung với mã nguồn, cơ sở dữ liệu và sản phẩm chạy thật.
+
+Đối chiếu sơ đồ ERD với các bảng và khóa ngoại trong database.sql; nhập lại database.sql vào máy khác để kiểm tra.
+
+Tự chạy các ca kiểm thử trong Bảng 4.1 trên trang demo.
+Rà soát bảo mật bằng cách đối chiếu với tài liệu PHP, MySQL và OWASP.
+
+- Trách nhiệm: Mọi thành viên chịu trách nhiệm về sản phẩm
+
+
