@@ -103,7 +103,7 @@ $settings = $settings ?? ['in_app_enabled' => 1, 'desktop_enabled' => 0, 'email_
                 <input type="checkbox" name="desktop_enabled" value="1" <?= (int)$settings['desktop_enabled'] === 1 ? 'checked' : '' ?>>
                 <div>
                    <strong>Hiển thị thông báo hệ thống trên máy tính khi bật và trình duyệt được cấp quyền.</strong>
-                    <span>Lưu sẵn lựa chọn — sẽ kích hoạt khi nhóm bổ sung Web Push.</span>
+                    <span>Hiện thông báo nổi của hệ thống khi đến giờ nhắc (cần mở web bằng HTTPS và cho phép thông báo trong trình duyệt).</span>
                 </div>
             </label>
 

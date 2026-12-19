@@ -35,6 +35,7 @@
     }
 
     function showDesktopNotification(item) {
+        if (item && item.desktop === false) return;
         if (!canUseDesktopApi() || !desktopAllowed || window.Notification.permission !== 'granted') {
             return;
         }
@@ -143,13 +144,11 @@
             .then((r) => (r.ok ? r.json() : null))
             .then((data) => {
                 if (!data || !data.ok) return;
-                desktopAllowed = Boolean(data.desktop_enabled);
+                desktopAllowed = Boolean(data.desktop_enabled) && canUseDesktopApi() && window.Notification.permission === 'granted';
                 setBadge(data.unread);
                 renderPopoverItems(data.items);
                 if (showNewToasts && Array.isArray(data.new_items) && data.new_items.length > 0) {
-                    if (desktopAllowed && canUseDesktopApi() && window.Notification.permission === 'default') {
-                        requestDesktopPermissionIfNeeded(true);
-                    }
+                    refreshDesktopHint();
                     data.new_items.forEach((n) => {
                         showToast(n);
                         showDesktopNotification(n);
@@ -159,10 +158,59 @@
             .catch(() => {});
     }
 
+    // ---- Gợi ý & nút cấp quyền thông báo máy tính (trang Thông báo) ----
+    let hintEl = null;
+    function refreshDesktopHint() {
+        if (!hintEl) return;
+        hintEl.textContent = '';
+        const msg = document.createElement('span');
+        let btn = null;
+        if (!canUseDesktopApi()) {
+            msg.textContent = 'Trình duyệt này không hỗ trợ thông báo máy tính.';
+        } else if (!window.isSecureContext) {
+            msg.textContent = 'Trang đang chạy bằng HTTP nên trình duyệt chặn thông báo máy tính. Hãy mở web bằng địa chỉ https:// (bật SSL trên hosting) rồi thử lại.';
+        } else if (window.Notification.permission === 'denied') {
+            msg.textContent = 'Trình duyệt đang chặn thông báo của trang này. Bấm biểu tượng ổ khóa cạnh thanh địa chỉ > Thông báo > Cho phép, rồi tải lại trang.';
+        } else if (window.Notification.permission === 'default') {
+            msg.textContent = 'Chưa cấp quyền thông báo cho trình duyệt. ';
+            btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn tiny primary';
+            btn.textContent = 'Cho phép thông báo';
+            btn.addEventListener('click', () => {
+                window.Notification.requestPermission().then(() => {
+                    desktopAllowed = window.Notification.permission === 'granted';
+                    refreshDesktopHint();
+                });
+            });
+        } else {
+            msg.textContent = 'Đã được cấp quyền. ';
+            btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn tiny light';
+            btn.textContent = 'Gửi thử thông báo';
+            btn.addEventListener('click', () => {
+                desktopAllowed = true;
+                showDesktopNotification({ title: 'TaskFlow', body: 'Thông báo máy tính đang hoạt động.' });
+                showToast({ title: 'TaskFlow', body: 'Đã gửi thử thông báo máy tính.' });
+            });
+        }
+        hintEl.appendChild(msg);
+        if (btn) hintEl.appendChild(btn);
+    }
+
     if (desktopCheckbox) {
+        const holder = desktopCheckbox.closest('label');
+        if (holder) {
+            hintEl = document.createElement('div');
+            hintEl.className = 'tf-desktop-hint muted small';
+            holder.insertAdjacentElement('afterend', hintEl);
+            refreshDesktopHint();
+        }
         desktopCheckbox.addEventListener('change', () => {
             if (desktopCheckbox.checked) {
                 requestDesktopPermissionIfNeeded(true);
+                setTimeout(refreshDesktopHint, 600);
             }
         });
     }
@@ -174,8 +222,7 @@
             popover.hidden = !isHidden;
             bellBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
             if (isHidden) {
-                requestDesktopPermissionIfNeeded(false);
-                poll(false);
+                poll(true);
             }
         });
 
@@ -203,6 +250,6 @@
         });
     });
 
-    poll(false);
+    poll(true);
     setInterval(() => poll(true), 20000);
 })();

@@ -25,6 +25,13 @@ final class Database
                     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                     PDO::ATTR_EMULATE_PREPARES => false,
                 ]);
+                // Đồng bộ múi giờ MySQL với PHP để NOW() khớp giờ Việt Nam (hosting thường chạy giờ Mỹ).
+                try {
+                    $offset = (new \DateTimeImmutable('now', new \DateTimeZone(date_default_timezone_get())))->format('P');
+                    self::$instance->exec("SET time_zone = '" . $offset . "'");
+                } catch (\Throwable $e) {
+                    // bỏ qua nếu hosting không cho đổi múi giờ phiên làm việc
+                }
             } catch (PDOException $e) {
                 http_response_code(500);
                 exit('Không kết nối được CSDL. Hãy import database/quanly_congviec.sql và kiểm tra config/config.php.');

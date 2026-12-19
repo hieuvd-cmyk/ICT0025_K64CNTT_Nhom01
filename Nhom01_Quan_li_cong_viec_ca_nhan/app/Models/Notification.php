@@ -67,7 +67,7 @@ final class Notification extends Model
         if (!$row) {
             return [
                 'notify_in_app' => 1,
-                'notify_desktop' => 0,
+                'notify_desktop' => 1,
                 'notify_email' => 0,
                 'lead_minutes' => null,
             ];
@@ -172,7 +172,10 @@ final class Notification extends Model
             try {
                 $this->db->beginTransaction();
 
-                if ($settings['in_app_enabled'] === 1 && (int)$r['notify_in_app'] === 1) {
+                $wantInApp = $settings['in_app_enabled'] === 1 && (int)$r['notify_in_app'] === 1;
+                $wantDesktop = $settings['desktop_enabled'] === 1 && (int)$r['notify_desktop'] === 1;
+
+                if ($wantInApp || $wantDesktop) {
                     $title = 'Nhắc việc: ' . (string)$r['task_title'];
                     $note = trim((string)($r['note'] ?? ''));
                     $timeLabel = date('d/m/Y H:i', strtotime((string)$r['remind_at']));
@@ -187,6 +190,7 @@ final class Notification extends Model
                             'task_id' => $taskId,
                             'title' => $title,
                             'body' => $body,
+                            'desktop' => $wantDesktop,
                         ];
                     }
                 }

@@ -105,6 +105,7 @@ HTML;
             'desktop_enabled' => (int)$settings['desktop_enabled'] === 1,
             'unread' => $this->notifications->unreadCount($userId),
             'new_items' => $newItems,
+            'email_ready' => Mailer::isConfigured(),
             'items' => array_map(static fn(array $row): array => [
                 'id' => (int)$row['id'],
                 'task_id' => $row['task_id'] !== null ? (int)$row['task_id'] : null,

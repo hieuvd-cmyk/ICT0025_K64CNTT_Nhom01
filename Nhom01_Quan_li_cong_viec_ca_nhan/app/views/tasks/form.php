@@ -6,7 +6,7 @@ $isEdit = $task !== null;
 $taskReminder = $taskReminder ?? null;
 $reminderOptions = $reminderOptions ?? [
     'notify_in_app' => 1,
-    'notify_desktop' => 0,
+    'notify_desktop' => 1,
     'notify_email' => 0,
     'lead_minutes' => null,
 ];

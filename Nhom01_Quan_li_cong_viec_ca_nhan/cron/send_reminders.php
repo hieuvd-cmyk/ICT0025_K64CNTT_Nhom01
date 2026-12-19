@@ -23,6 +23,7 @@ $pdo = new PDO($dsn, $dbCfg['username'], $dbCfg['password'], [
     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
     PDO::ATTR_EMULATE_PREPARES => false,
 ]);
+try { $pdo->exec("SET time_zone = '" . (new DateTimeImmutable('now'))->format('P') . "'"); } catch (Throwable $e) {}
 
 require_once $rootDir . '/app/Core/Model.php';
 require_once $rootDir . '/app/Core/Mailer.php';

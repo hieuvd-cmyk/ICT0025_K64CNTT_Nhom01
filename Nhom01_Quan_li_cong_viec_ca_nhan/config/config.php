@@ -23,11 +23,16 @@ if (
     exit('TaskFlow chưa được cấu hình: hãy mở config/config.php và nhập DB_PASSWORD của hosting.');
 }
 
-define('MAIL_HOST', $env('MAIL_HOST', 'smtp.gmail.com'));
-define('MAIL_PORT', (int)$env('MAIL_PORT', '587'));
-define('MAIL_USER', $env('MAIL_USER', ''));
-define('MAIL_PASS', $env('MAIL_PASS', ''));
-define('MAIL_FROM_NAME', $env('MAIL_FROM_NAME', 'TaskFlow - Nhắc nhở công việc'));
+// Cấu hình Gmail/SMTP: điền trong config/mail.local.php (xem mail.local.example.php).
+$mailLocal = is_file(__DIR__ . '/mail.local.php') ? (require __DIR__ . '/mail.local.php') : [];
+$mailLocal = is_array($mailLocal) ? $mailLocal : [];
+$mailCfg = static fn(string $key, string $default = '') => $env($key, null) ?? (string)($mailLocal[$key] ?? $default);
+
+define('MAIL_HOST', $mailCfg('MAIL_HOST', 'smtp.gmail.com'));
+define('MAIL_PORT', (int)$mailCfg('MAIL_PORT', '587'));
+define('MAIL_USER', $mailCfg('MAIL_USER', ''));
+define('MAIL_PASS', $mailCfg('MAIL_PASS', ''));
+define('MAIL_FROM_NAME', $mailCfg('MAIL_FROM_NAME', 'TaskFlow - Nhắc nhở công việc'));
 define('APP_KEY', (string)$appKey);
 
 return [

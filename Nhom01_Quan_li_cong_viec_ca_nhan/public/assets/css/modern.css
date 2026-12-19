@@ -167,3 +167,4 @@ td.actions form {
 td.actions form:last-child {
     margin-right: 0 !important;
 }
+.app-main>.tf-notif-bar{padding:14px 32px 0;margin:0}.tf-desktop-hint{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-4px 0 0;padding:0 4px;line-height:1.5}
