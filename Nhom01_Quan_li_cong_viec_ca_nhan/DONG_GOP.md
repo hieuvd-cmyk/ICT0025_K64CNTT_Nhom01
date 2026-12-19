@@ -24,8 +24,8 @@
 - Kiểm thử bảo mật và phân quyền: TC01–TC05, TC08–TC10, TC26–TC27.
 - Viết báo cáo: Mở đầu, mục 3.1, 3.4, 3.5, Phụ lục.
 
-**Minh chứng:** [commit/PR/issue] · [tệp: `app/Core/...`, `.htaccess`, `web.config`, `setup_admin.php`]
-**Phần đã kiểm tra:** [điền]
+**Minh chứng:** https://github.com/hieuvd-cmyk/ICT0025_K64CNTT_Nhom01/commits?author=hieuvd-cmyk · [tệp: `app/Core/...`, `.htaccess`, `web.config`, `setup_admin.php`]
+
 
 ## 2. Quàng Thị Mai Lan (2023A0892)
 
@@ -38,8 +38,8 @@
 - Kiểm thử: TC06–TC07, TC25, TC28–TC29.
 - Viết báo cáo: Chương 1, mục 2.1, 2.4; tổng hợp và định dạng báo cáo.
 
-**Minh chứng:** [commit/PR/issue] · [tệp: `admin.js`, các controller và view khu quản trị]
-**Phần đã kiểm tra:** [điền]
+**Minh chứng:** https://github.com/hieuvd-cmyk/ICT0025_K64CNTT_Nhom01/commits?author=MaiLanqt · [tệp: `admin.js`, các controller và view khu quản trị]
+
 
 ## 3. Khamphavanh Vithakone (2023AN090)
 
@@ -51,8 +51,8 @@
 - Kiểm thử: TC11–TC18.
 - Viết báo cáo: mục 3.2, Chương 4.
 
-**Minh chứng:** [commit/PR/issue] · [tệp: controller, model, view công việc, dự án, nhãn]
-**Phần đã kiểm tra:** [điền]
+**Minh chứng:** https://github.com/hieuvd-cmyk/ICT0025_K64CNTT_Nhom01/commits?author=vithakonekk64cntt-a-code · [tệp: controller, model, view công việc, dự án, nhãn]
+
 
 ## 4. Vilasack Sonesavanh (2023AN102)
 
@@ -63,8 +63,8 @@
 - Kiểm thử: TC19–TC24.
 - Viết báo cáo: mục 2.2, 2.3, 3.3, tài liệu tham khảo và khai báo AI.
 
-**Minh chứng:** [commit/PR/issue] · [tệp: `database.sql`, `database/migrations/`, controller nhắc nhở và CSV, `cron/`]
-**Phần đã kiểm tra:** [điền]
+**Minh chứng:** https://github.com/hieuvd-cmyk/ICT0025_K64CNTT_Nhom01/commits?author=sonesavanhvk64cntt-a-blip · [tệp: `database.sql`, `database/migrations/`, controller nhắc nhở và CSV, `cron/`]
+
 
 ## 5. Công việc chung
 - Slide, video giới thiệu và demo, trình bày: [mỗi người ghi phần mình đảm nhận].
