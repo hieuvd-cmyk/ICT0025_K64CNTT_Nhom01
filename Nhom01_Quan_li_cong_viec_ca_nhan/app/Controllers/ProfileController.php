@@ -37,8 +37,8 @@ final class ProfileController extends Controller
             Helpers::flash('Mật khẩu hiện tại không chính xác.');
             $this->redirect('?page=profile');
         }
-        if (strlen($newPassword) < 12 || strlen($newPassword) > 200 || $newPassword !== $confirmPassword) {
-            Helpers::flash('Mật khẩu mới phải từ 12 đến 200 ký tự và hai lần nhập phải trùng nhau.');
+        if (strlen($newPassword) < 8 || strlen($newPassword) > 200 || $newPassword !== $confirmPassword) {
+            Helpers::flash('Mật khẩu mới phải từ 8 đến 200 ký tự và hai lần nhập phải trùng nhau.');
             $this->redirect('?page=profile');
         }
         if (hash_equals($currentPassword, $newPassword)) {
