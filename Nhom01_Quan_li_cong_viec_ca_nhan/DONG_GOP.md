@@ -20,7 +20,7 @@
 - Dựng kiến trúc MVC, lớp lõi (`app/Core/`), kết nối CSDL bằng PDO, định tuyến.
 - Đăng ký, đăng nhập, đăng xuất; phiên có `auth_version` để thu hồi phiên; CSRF; giới hạn đăng nhập sai theo email và IP.
 - Cấu hình bảo vệ tệp bằng `.htaccess` và `web.config`; tệp cấu hình mẫu `.env.example`; `setup_admin.php` (chỉ chạy bằng CLI).
-- Triển khai trang demo trên hosting (PHP 8.3, MySQL 8.0, HTTPS); quản lý kho GitHub.
+- Triển khai trang demo trên hosting (PHP 8.3, MySQL 8.0, HTTP); quản lý kho GitHub.
 - Kiểm thử bảo mật và phân quyền: TC01–TC05, TC08–TC10, TC26–TC27.
 - Viết báo cáo: Mở đầu, mục 3.1, 3.4, 3.5, Phụ lục.
 
