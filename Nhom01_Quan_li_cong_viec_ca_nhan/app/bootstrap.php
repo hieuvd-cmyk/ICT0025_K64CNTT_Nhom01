@@ -25,7 +25,17 @@ header("Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri
 header('Cache-Control: no-store, private');
 if ($isHttps) { header('Strict-Transport-Security: max-age=31536000; includeSubDomains'); }
 
-$config = require dirname(__DIR__) . '/config/config.php';
+$configFile = dirname(__DIR__) . '/config/config.php';
+$config = require $configFile;
+if (!is_array($config)) {
+    // Opcache của hosting đôi khi giữ bản cũ/rỗng của config.php ngay sau khi upload: xóa cache rồi nạp lại.
+    if (function_exists('opcache_invalidate')) { @opcache_invalidate($configFile, true); }
+    $config = @require $configFile;
+}
+if (!is_array($config)) {
+    http_response_code(500);
+    exit('Không đọc được config/config.php. Hãy kiểm tra file có kết thúc bằng "return [ ... ];" rồi tải lại trang.');
+}
 date_default_timezone_set($config['app']['timezone'] ?? 'Asia/Ho_Chi_Minh');
 
 spl_autoload_register(static function (string $class): void {

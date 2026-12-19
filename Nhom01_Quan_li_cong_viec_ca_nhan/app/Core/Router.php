@@ -50,6 +50,22 @@ final class Router
         }
 
         [$controllerClass, $action] = $handler;
+
+        // Admin chỉ làm việc ở khu quản trị; các trang công việc cá nhân dành cho người dùng thường.
+        $adminAreas = [
+            \App\Controllers\AdminController::class,
+            \App\Controllers\AuthController::class,
+            \App\Controllers\DashboardController::class,
+            \App\Controllers\ProfileController::class,
+        ];
+        if (Helpers::isAdmin() && !in_array($controllerClass, $adminAreas, true)) {
+            if ($method === 'POST') {
+                Response::json(['success' => false, 'message' => 'Tài khoản quản trị không dùng chức năng này.'], 403);
+            }
+            Helpers::flash('Tài khoản quản trị chỉ dùng khu vực quản trị. Hãy dùng tài khoản người dùng để quản lý công việc cá nhân.');
+            Response::redirect('?page=dashboard');
+        }
+
         $controller = new $controllerClass($db);
         $controller->$action();
     }

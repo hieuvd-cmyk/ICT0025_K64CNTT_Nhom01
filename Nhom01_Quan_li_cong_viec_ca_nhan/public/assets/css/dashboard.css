@@ -1,29 +1,5 @@
 
-.top nav a {
-  padding: 6px 10px;
-  border-radius: 8px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  transition: background .15s, color .15s;
-}
-.top nav a:hover { background: #f3f4f6; color: #172033; }
-.top nav a.active { background: #eef2ff; color: #4f46e5; font-weight: 650; }
 
-.nav-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: #ef4444;
-  color: #fff;
-  font-size: 11px;
-  font-weight: 700;
-}
-.nav-badge.hidden { display: none; }
 
 .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 h2 { margin: 0 0 12px; font-size: 18px; color: #172033; }

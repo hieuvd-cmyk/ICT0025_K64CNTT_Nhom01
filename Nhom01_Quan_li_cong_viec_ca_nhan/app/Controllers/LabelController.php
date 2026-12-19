@@ -71,11 +71,11 @@ final class LabelController extends Controller
                     exit('Nhãn không tồn tại hoặc bạn không có quyền chỉnh sửa.');
                 }
                 $this->labels->update($id, $userId, $name, $color, $isAdmin);
-                Helpers::log('UPDATE_LABEL', "ID=$id | $name");
+                Helpers::log('UPDATE_LABEL', "ID=$id");
                 Helpers::flash('Đã cập nhật nhãn.');
             } else {
                 $newId = $this->labels->create($userId, $name, $color);
-                Helpers::log('CREATE_LABEL', "ID=$newId | $name");
+                Helpers::log('CREATE_LABEL', "ID=$newId");
                 Helpers::flash('Đã tạo nhãn mới.');
             }
         } catch (PDOException $e) {

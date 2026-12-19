@@ -20,7 +20,7 @@ abstract class Controller
 
         extract($data, EXTR_SKIP);
 
-        $viewPath = dirname(__DIR__) . '/Views/' . ltrim($view, '/') . '.php';
+        $viewPath = dirname(__DIR__) . '/views/' . ltrim($view, '/') . '.php';
         if (!is_file($viewPath)) {
             http_response_code(500);
             exit('Không tìm thấy view: ' . Helpers::e($view));
@@ -31,7 +31,7 @@ abstract class Controller
         $content = ob_get_clean();
 
         if ($layout !== null) {
-            $layoutPath = dirname(__DIR__) . '/Views/' . ltrim($layout, '/') . '.php';
+            $layoutPath = dirname(__DIR__) . '/views/' . ltrim($layout, '/') . '.php';
             if (is_file($layoutPath)) {
                 require $layoutPath;
                 return;

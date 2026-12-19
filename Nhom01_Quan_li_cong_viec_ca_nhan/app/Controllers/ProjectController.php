@@ -73,11 +73,11 @@ final class ProjectController extends Controller
                 exit('Dự án không tồn tại hoặc bạn không có quyền chỉnh sửa.');
             }
             $this->projects->update($id, $userId, $name, $description !== '' ? $description : null, $isAdmin);
-            Helpers::log('UPDATE_PROJECT', "ID=$id | $name");
+            Helpers::log('UPDATE_PROJECT', "ID=$id");
             Helpers::flash('Đã cập nhật dự án.');
         } else {
             $newId = $this->projects->create($userId, $name, $description !== '' ? $description : null);
-            Helpers::log('CREATE_PROJECT', "ID=$newId | $name");
+            Helpers::log('CREATE_PROJECT', "ID=$newId");
             Helpers::flash('Đã tạo dự án mới.');
         }
 

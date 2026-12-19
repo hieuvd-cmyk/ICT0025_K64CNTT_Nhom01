@@ -1,0 +1,54 @@
+/* TaskFlow – bổ sung giao diện khu quản trị */
+.stats-3 { grid-template-columns: repeat(3, 1fr); }
+.pill.danger { background: #fee2e2; color: #b91c1c; }
+.admin-sub { display: block; color: #8a90a6; font-size: 12.5px; font-weight: 400; margin-top: 2px; }
+.admin-row-locked td { background: #fafafa; }
+.admin-row-locked td strong { color: #8a90a6; }
+
+/* Thêm tài khoản */
+.admin-create { margin: 4px 0 14px; }
+.admin-create > summary { list-style: none; cursor: pointer; display: inline-flex; }
+.admin-create > summary::-webkit-details-marker { display: none; }
+.admin-create-form { display: grid; grid-template-columns: 1.2fr 1.4fr 1.2fr 0.8fr auto; gap: 10px; margin-top: 12px; align-items: center; }
+
+/* Bộ lọc */
+.admin-filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.admin-filters input[type=search] { flex: 1 1 220px; min-width: 0; }
+
+/* Nút thao tác trong bảng */
+.actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.actions form { margin: 0; }
+.admin-more { position: relative; }
+.admin-more > summary { list-style: none; cursor: pointer; display: inline-flex; }
+.admin-more > summary::-webkit-details-marker { display: none; }
+.admin-more-panel {
+    position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 260px;
+    display: grid; gap: 8px; padding: 12px; background: #fff;
+    border: 1px solid #e2e5ee; border-radius: 12px; box-shadow: 0 12px 30px rgba(24, 28, 55, .14);
+}
+.admin-more-panel form { display: grid; gap: 6px; }
+
+/* Phân trang */
+.admin-pager { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 16px; }
+
+/* Nhật ký */
+.log-table td { vertical-align: top; font-size: 13px; }
+.log-time, .log-ip { white-space: nowrap; font-variant-numeric: tabular-nums; color: #6b7189; }
+.log-ip { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+/* Biểu đồ cột đăng ký mới */
+.admin-chart-card { margin-bottom: 18px; }
+.admin-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; align-items: end; height: 170px; padding-top: 8px; }
+.admin-bar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
+.admin-bar b { font-size: 13px; }
+.admin-bar span { display: block; width: 100%; max-width: 44px; min-height: 3px; background: var(--tf-primary, #6366f1); border-radius: 6px 6px 2px 2px; opacity: .85; }
+.admin-bar small { color: #8a90a6; font-size: 12px; }
+
+@media (max-width: 900px) {
+    .admin-create-form { grid-template-columns: 1fr 1fr; }
+    .stats-3 { grid-template-columns: 1fr; }
+    .admin-more-panel { right: auto; left: 0; }
+}
+@media (max-width: 560px) {
+    .admin-create-form { grid-template-columns: 1fr; }
+}

@@ -4,13 +4,14 @@ $e = static fn($v) => Helpers::e($v);
 $activePage = (string)($_GET['page'] ?? ($currentUser ? 'dashboard' : 'login'));
 $csrfToken = (string)($csrf ?? Helpers::csrf());
 $isActive = static fn(array $pages): bool => in_array($activePage, $pages, true);
+$flashClass = (!empty($flash) && preg_match('/không thể|không gửi|không đúng|chưa đúng|không hợp lệ|chưa hợp lệ|quá nhiều|thất bại|hết hạn|lỗi|\bsai\b|chưa được cấu hình|chưa cấu hình/ui', (string)$flash)) ? ' notice-error' : '';
 ?>
 <!doctype html>
 <html lang="vi"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf-token" content="<?= $e($csrfToken) ?>"><meta name="theme-color" content="#f7f8fc">
 <title><?= $e($title ?? 'TaskFlow') ?> · TaskFlow</title>
-<link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/dashboard.css"><link rel="stylesheet" href="assets/css/modern.css?v=admin-management-1">
+<link rel="stylesheet" href="assets/css/style.css?v=ux1"><link rel="stylesheet" href="assets/css/dashboard.css?v=ux1"><link rel="stylesheet" href="assets/css/modern.css?v=ux1"><link rel="stylesheet" href="assets/css/polish.css?v=ux1"><?php if ($isAdmin): ?><link rel="stylesheet" href="assets/css/admin.css?v=a1"><?php endif; ?>
 </head><body>
 <?php if ($currentUser): ?>
 <div class="app-shell"><aside class="sidebar" id="app-sidebar">
@@ -47,13 +48,13 @@ $isActive = static fn(array $pages): bool => in_array($activePage, $pages, true)
 </form></div>
 </aside><div class="app-main"><header class="mobile-topbar"><a class="brand" href="?page=dashboard"><span class="brand-icon">✓</span> TaskFlow</a><button type="button" class="mobile-menu-toggle" aria-label="Mở điều hướng" aria-controls="app-sidebar" aria-expanded="false">☰</button></header>
 <?php if (!$isAdmin): ?><div class="tf-notif-bar"><button type="button" class="tf-bell-btn" id="tf-bell-toggle" aria-label="Thông báo" aria-haspopup="true" aria-expanded="false">🔔<span class="tf-notif-badge js-notif-badge" hidden>0</span></button><div class="tf-notif-popover" id="tf-notif-popover" hidden><div class="tf-popover-head"><strong>Thông báo</strong><a href="?page=notifications">Xem tất cả</a></div><ul class="tf-popover-list" id="tf-notif-list"><li class="tf-popover-empty">Đang tải...</li></ul></div></div><?php endif; ?>
-<main class="container"><?php if (!empty($flash)): ?><div class="notice"><span><?= $e($flash) ?></span><button type="button" class="notice-close" aria-label="Đóng">×</button></div><?php endif; ?><?= $content ?></main>
-<footer class="app-footer">TaskFlow <span>·</span> Không gian làm việc cá nhân của bạn</footer></div></div>
-<?php else: ?><header class="auth-top"><a class="brand" href="?page=login"><span class="brand-icon">✓</span> TaskFlow</a></header><main class="container auth-container"><?php if (!empty($flash)): ?><div class="notice"><span><?= $e($flash) ?></span><button type="button" class="notice-close" aria-label="Đóng">×</button></div><?php endif; ?><?= $content ?></main><?php endif; ?>
+<main class="container"><?php if (!empty($flash)): ?><div class="notice<?= $flashClass ?>" role="status"><span><?= $e($flash) ?></span><button type="button" class="notice-close" aria-label="Đóng">×</button></div><?php endif; ?><?= $content ?></main>
+</div></div>
+<?php else: ?><header class="auth-top"><a class="brand" href="?page=login"><span class="brand-icon">✓</span> TaskFlow</a></header><main class="container auth-container"><?php if (!empty($flash)): ?><div class="notice<?= $flashClass ?>" role="status"><span><?= $e($flash) ?></span><button type="button" class="notice-close" aria-label="Đóng">×</button></div><?php endif; ?><?= $content ?></main><?php endif; ?>
 <div id="toast-container" class="toast-container"></div>
 <script src="assets/js/main.js"></script>
 <script src="assets/js/ajax.js"></script>
 <script src="assets/js/task-ajax.js"></script>
 <script src="assets/js/modern.js"></script>
-<script src="assets/js/notifications.js"></script>
+<?php if ($isAdmin): ?><script src="assets/js/admin.js?v=a1"></script><?php else: ?><script src="assets/js/notifications.js"></script><?php endif; ?>
 </body></html>

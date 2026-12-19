@@ -32,47 +32,6 @@ input,select,textarea{border-color:#e2e5ee!important;border-radius:9px!important
 .sidebar::-webkit-scrollbar-thumb{background:#e4e5ef;border-radius:10px}
 @media(max-height:820px) and (min-width:761px){.sidebar{padding-top:12px}.brand-mark{padding-bottom:12px}.sidebar-label-spaced{margin-top:10px}.side-nav{gap:2px}.side-nav a{min-height:37px;padding-top:7px;padding-bottom:7px}.sidebar-bottom{padding-top:9px}}
 
-/* FIX: luôn ghim khu vực tài khoản và nút đăng xuất ở đáy sidebar */
-.sidebar {
-    padding-bottom: 112px !important;
-}
-.sidebar-bottom {
-    position: fixed !important;
-    left: 0;
-    bottom: 0;
-    width: 258px;
-    margin: 0 !important;
-    padding: 10px 17px 12px !important;
-    background: #fff;
-    border-top: 1px solid var(--tf-border);
-    box-shadow: 0 -8px 18px rgba(30, 35, 70, .035);
-    z-index: 120;
-}
-.logout-button {
-    display: flex !important;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 9px;
-    width: 100%;
-    min-height: 42px;
-    padding: 10px 12px !important;
-    border: 1px solid #f3dddd !important;
-    border-radius: 10px !important;
-    background: #fff6f6 !important;
-    color: #c34450 !important;
-    font-size: 13px !important;
-    font-weight: 700 !important;
-    cursor: pointer;
-}
-.logout-button:hover {
-    background: #ffeded !important;
-    color: #a92f3c !important;
-}
-.logout-icon { font-size: 18px; line-height: 1; }
-@media (max-width: 760px) {
-    .sidebar-bottom { width: 258px; }
-}
-
 /* Admin: giao diện tập trung vào quản lý hệ thống */
 .admin-section-label { margin: 23px 0 11px; color: #9297a8; font-size: 10px; font-weight: 800; letter-spacing: 1.2px; }
 .admin-stats .stat { display: flex; flex-direction: column; gap: 7px; min-height: 132px; text-decoration: none; transition: transform .16s, box-shadow .16s; }

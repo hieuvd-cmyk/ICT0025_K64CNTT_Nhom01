@@ -1,0 +1,169 @@
+/* TaskFlow – lớp tinh chỉnh giao diện (nạp sau cùng). Chỉ chỉnh hiển thị, không đổi chức năng. */
+:root{
+  --tf-primary:#635bdb; --tf-primary-dark:#5148c7; --tf-primary-soft:#f0efff;
+  --tf-ink:#1f2337; --tf-muted:#747a90; --tf-border:#e8eaf2; --tf-bg:#f6f7fb;
+  --tf-radius:12px;
+  --tf-shadow-sm:0 1px 2px rgba(25,30,60,.04),0 3px 10px rgba(25,30,60,.04);
+  --tf-shadow-md:0 10px 28px rgba(25,30,60,.10);
+  --tf-ease:cubic-bezier(.2,.7,.2,1);
+}
+
+/* ---------- Nền tảng ---------- */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:14.5px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+::selection{background:#635bdb26}
+h1,h2,h3{line-height:1.25}
+a{transition:color .15s}
+.container>*{animation:tf-fade .22s var(--tf-ease) both}
+@keyframes tf-fade{from{opacity:0}to{opacity:1}}
+*{scrollbar-width:thin;scrollbar-color:#d9dbe6 transparent}
+
+/* ---------- Bớt thứ thừa ---------- */
+.app-footer,
+.hero .eyebrow,.section-head .eyebrow,
+.hero .sidebar-label{display:none!important}
+
+/* ---------- Thanh bên ---------- */
+.sidebar{padding-bottom:0}
+.brand-mark{padding-bottom:20px}
+.side-nav a{min-height:40px;border-radius:10px;font-size:13.5px;position:relative}
+.side-nav a:hover{background:#f6f6fc}
+.side-nav a.active{background:var(--tf-primary-soft);color:var(--tf-primary);font-weight:700}
+.side-nav a.active::before{content:"";position:absolute;left:-17px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:var(--tf-primary)}
+/* Khu vực tài khoản luôn nằm dưới đáy sidebar, không còn che nội dung */
+.sidebar-bottom{
+  position:sticky;bottom:0;margin:auto -17px 0;padding:10px 17px 14px;
+  background:#fff;border-top:1px solid var(--tf-border);z-index:2;
+}
+.profile-mini{padding:4px 2px 10px}
+.logout-button{
+  display:flex;align-items:center;gap:9px;width:100%;min-height:40px;padding:9px 12px;
+  border:1px solid transparent;border-radius:10px;background:transparent;
+  color:#7c8192;font:inherit;font-size:13px;font-weight:650;cursor:pointer;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.logout-button:hover{background:#fff4f4;border-color:#f6dede;color:#c34450}
+
+/* ---------- Tiêu đề trang ---------- */
+.hero{margin-bottom:22px;gap:16px}
+.hero h1{font-size:clamp(23px,2.6vw,28px);letter-spacing:-.6px;margin:0 0 4px}
+.hero .muted{margin:0;font-size:14px}
+
+/* ---------- Thẻ & số liệu ---------- */
+.card,.stat{border:1px solid var(--tf-border);border-radius:14px;box-shadow:var(--tf-shadow-sm);background:#fff}
+.card{padding:22px 24px}
+.stat{transition:box-shadow .2s var(--tf-ease),border-color .2s}
+.stat:hover{box-shadow:var(--tf-shadow-md);border-color:#dcdaf5}
+.stat strong{font-variant-numeric:tabular-nums}
+.section-head h2,.card>h2{font-size:17px;font-weight:700}
+
+/* ---------- Nút ---------- */
+.btn{
+  min-height:40px;padding:9px 16px;gap:6px;font-size:14px;font-weight:600;line-height:1.2;
+  border-radius:10px;transition:background .15s,border-color .15s,box-shadow .2s,color .15s,transform .1s;
+}
+.btn:hover{transform:none}
+.btn:active{transform:translateY(1px)}
+.btn.tiny{min-height:30px;padding:5px 11px;font-size:12.5px;border-radius:8px}
+.btn.primary{box-shadow:0 1px 2px #635bdb40}
+.btn.primary:hover{box-shadow:0 4px 12px #635bdb38}
+.btn.light:hover{border-color:#d3d0f7;color:var(--tf-primary);background:#fafaff}
+.btn.danger,.danger{background:#fff;color:#c34450;border:1px solid #f1d6d8}
+.btn.danger:hover{background:#fff4f4}
+.btn:disabled,.btn[aria-disabled="true"]{opacity:.55;cursor:not-allowed;box-shadow:none;transform:none}
+
+/* ---------- Biểu mẫu ---------- */
+label{font-size:13.5px;font-weight:600;color:#4a5068}
+input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]),select{min-height:42px}
+input,select,textarea{transition:border-color .15s,box-shadow .15s,background .15s;font-size:14px}
+textarea{min-height:96px;resize:vertical;line-height:1.5}
+input::placeholder,textarea::placeholder{color:#a5aabb}
+input:hover,select:hover,textarea:hover{border-color:#cfd3e2!important}
+input:focus,select:focus,textarea:focus{outline:none!important;border-color:var(--tf-primary)!important;box-shadow:0 0 0 3px rgba(99,91,219,.16)}
+input[type=checkbox],input[type=radio]{width:auto;accent-color:var(--tf-primary)}
+input:disabled,select:disabled,textarea:disabled{background:#f6f7fb;color:#9aa0b2;cursor:not-allowed}
+.formcard form,.auth form{gap:12px}
+:focus-visible{outline:3px solid rgba(99,91,219,.35);outline-offset:2px}
+
+/* ---------- Bảng ---------- */
+table{font-size:14px}
+th{background:#fafbfe;color:#7a8095;font-size:11.5px;letter-spacing:.05em;font-weight:700;white-space:nowrap}
+th:first-child{border-top-left-radius:10px}th:last-child{border-top-right-radius:10px}
+td{padding:14px 12px}
+tbody tr{transition:background .12s}
+tbody tr:hover{background:#fafaff}
+tbody tr:last-child td{border-bottom:0}
+.tablewrap{border:1px solid var(--tf-border);border-radius:12px}
+.filters{align-items:center}
+.pill{font-weight:650;white-space:nowrap}
+.status-btn{transition:background .15s,border-color .15s}
+.status-btn:hover{border-color:#cfd3e2;background:#fff}
+
+/* ---------- Thông báo trong trang (flash) ---------- */
+.notice{display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:12px;font-size:14px;animation:tf-slide .25s var(--tf-ease) both}
+.notice.notice-error{background:#fff5f5;border-color:#f6d5d8;color:#b4323f}
+.notice.notice-error .notice-close{color:#b4323f}
+.notice-close{width:26px;height:26px;border-radius:7px;color:inherit;opacity:.6;transition:opacity .15s,background .15s}
+.notice-close:hover{opacity:1;background:rgba(0,0,0,.05)}
+@keyframes tf-slide{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* ---------- Toast xếp chồng gọn gàng ---------- */
+#toast-container{position:fixed;right:20px;bottom:20px;z-index:9999;display:flex;flex-direction:column;gap:10px;align-items:flex-end;pointer-events:none}
+#toast-container .toast{pointer-events:auto;animation:tf-toast .28s var(--tf-ease) both}
+#toast-container .tf-notif-toast{position:static;max-width:340px;border-radius:12px;box-shadow:var(--tf-shadow-md)}
+.tf-notif-toast strong{font-size:13.5px}
+@keyframes tf-toast{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+
+/* ---------- Chuông & thông báo ---------- */
+.tf-bell-btn{width:38px;height:38px;border-radius:11px;transition:background .15s,border-color .15s,color .15s}
+.tf-notif-popover{border-radius:14px;box-shadow:var(--tf-shadow-md);animation:tf-pop .16s var(--tf-ease) both;transform-origin:top right}
+@keyframes tf-pop{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+.tf-popover-list a{transition:background .12s}
+.tf-notif-row{transition:border-color .15s,background .15s}
+.tf-notif-row:hover{border-color:#dcdaf5}
+.tf-channel-item{transition:border-color .15s,background .15s}
+.tf-channel-item:hover{border-color:#d3d0f7;background:#fafaff}
+.tf-channel-item:has(input:checked){border-color:#d3d0f7;background:#faf9ff}
+.app-main>.tf-notif-bar{padding:16px 42px 0}
+.app-main>.tf-notif-bar+.container{padding-top:18px}
+
+/* ---------- Trang đăng nhập / đăng ký / OTP ---------- */
+.auth{max-width:420px;margin:56px auto;padding:30px 30px 26px;border-radius:16px;box-shadow:var(--tf-shadow-md)}
+.auth h1{font-size:24px;margin:0 0 6px;letter-spacing:-.5px}
+.auth>.muted{margin:0 0 4px;font-size:14px}
+.auth .btn{width:100%;margin-top:6px}
+.auth a{color:var(--tf-primary);text-decoration:none;font-weight:600}
+.auth a:hover{text-decoration:underline}
+.auth-link{margin:2px 0 0;text-align:right;font-size:13px}
+.auth input[name=otp]{font-size:22px;letter-spacing:.5em;text-align:center;font-variant-numeric:tabular-nums}
+.auth-top{padding:16px 5%}
+
+/* ---------- Trạng thái trống ---------- */
+.empty{padding:44px 20px;color:var(--tf-muted)}
+.empty h3{margin:0 0 6px;color:#3a3f55;font-size:16px}
+.empty p{margin:0}
+
+/* ---------- Màn hình nhỏ ---------- */
+@media(max-width:1100px){.app-main>.tf-notif-bar{padding:14px 25px 0}}
+@media(max-width:760px){
+  .app-main>.tf-notif-bar{padding:10px 16px 0}
+  .app-main>.tf-notif-bar+.container{padding-top:14px}
+  .tf-notif-popover{right:-4px}
+  .sidebar-bottom{margin-left:-17px;margin-right:-17px}
+  .sidebar{box-shadow:12px 0 30px rgba(24,28,55,.12)}
+  .card{padding:16px}
+  .auth{margin:28px auto;padding:24px 20px}
+  .btn{min-height:42px}
+  .btn.tiny{min-height:32px}
+  #toast-container{left:12px;right:12px;align-items:stretch}
+}
+
+/* ---------- Tôn trọng người dùng giảm chuyển động ---------- */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}

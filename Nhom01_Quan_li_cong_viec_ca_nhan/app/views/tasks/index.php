@@ -4,17 +4,11 @@ $e = static fn($v) => Helpers::e($v);
 ?>
 <section class="hero">
     <div>
-        <h1>Xin chào, <?= $e($currentUser['name']) ?></h1>
-        <p class="muted">Sắp xếp công việc, từng bước hoàn thành mục tiêu.</p>
+        <h1>Tất cả công việc</h1>
+        <p class="muted">Tìm, lọc và cập nhật công việc của bạn.</p>
     </div>
     <a class="btn primary" href="?page=create">＋ Thêm công việc</a>
 </section>
-
-<div class="stats">
-    <div class="stat"><span>Tổng công việc</span><strong><?= $e($stats['total']) ?></strong></div>
-    <div class="stat"><span>Đang thực hiện</span><strong><?= $e($stats['doing']) ?></strong></div>
-    <div class="stat"><span>Hoàn thành</span><strong><?= $e($stats['done']) ?></strong></div>
-</div>
 
 <section class="card">
     <form class="filters" method="get">

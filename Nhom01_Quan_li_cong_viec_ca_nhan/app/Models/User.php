@@ -49,12 +49,6 @@ final class User extends Model
         return (int)$this->db->lastInsertId();
     }
 
-    public function setRecoveryCode(int $userId, string $recoveryCode): bool
-    {
-        $st = $this->db->prepare('UPDATE users SET recovery_code_hash = ? WHERE id = ?');
-        return $st->execute([password_hash($recoveryCode, PASSWORD_DEFAULT), $userId]);
-    }
-
     public function updatePassword(int $userId, string $newPassword): bool
     {
         $st = $this->db->prepare('UPDATE users SET password_hash = ?, auth_version = auth_version + 1 WHERE id = ?');
@@ -83,6 +77,82 @@ final class User extends Model
     public function delete(int $userId): bool
     {
         $st = $this->db->prepare('DELETE FROM users WHERE id = ?');
+        return $st->execute([$userId]);
+    }
+
+    /**
+     * Tìm kiếm / lọc / phân trang danh sách tài khoản cho admin.
+     * @return array{rows: array<int,array>, total: int}
+     */
+    public function search(string $q, string $role, string $status, int $page, int $perPage): array
+    {
+        $where = [];
+        $args = [];
+        if ($q !== '') {
+            $like = '%' . addcslashes($q, '%_\\') . '%';
+            $where[] = '(u.full_name LIKE ? OR u.email LIKE ?)';
+            $args[] = $like;
+            $args[] = $like;
+        }
+        if ($role === 'admin' || $role === 'user') {
+            $where[] = 'r.name = ?';
+            $args[] = $role;
+        }
+        if ($status === 'active') {
+            $where[] = 'u.is_active = 1';
+        } elseif ($status === 'locked') {
+            $where[] = 'u.is_active = 0';
+        }
+        $w = $where ? ('WHERE ' . implode(' AND ', $where)) : '';
+
+        $count = $this->db->prepare("SELECT COUNT(*) FROM users u JOIN roles r ON r.id = u.role_id $w");
+        $count->execute($args);
+        $total = (int)$count->fetchColumn();
+
+        $limit = max(1, $perPage);
+        $offset = max(0, ($page - 1) * $limit);
+        $st = $this->db->prepare(
+            "SELECT u.id, u.full_name, u.email, u.avatar, u.is_active, r.name AS role, u.created_at,
+                    COUNT(t.id) AS total_tasks,
+                    SUM(CASE WHEN t.status = 'Hoàn thành' THEN 1 ELSE 0 END) AS done_tasks
+             FROM users u
+             JOIN roles r ON r.id = u.role_id
+             LEFT JOIN tasks t ON t.user_id = u.id
+             $w
+             GROUP BY u.id, u.full_name, u.email, u.avatar, u.is_active, r.name, u.created_at
+             ORDER BY u.id ASC
+             LIMIT $limit OFFSET $offset"
+        );
+        $st->execute($args);
+        return ['rows' => $st->fetchAll(), 'total' => $total];
+    }
+
+    public function roleIdByName(string $roleName): ?int
+    {
+        $st = $this->db->prepare('SELECT id FROM roles WHERE name = ? LIMIT 1');
+        $st->execute([$roleName]);
+        $id = $st->fetchColumn();
+        return $id ? (int)$id : null;
+    }
+
+    public function countActiveAdmins(): int
+    {
+        return (int)$this->db->query(
+            "SELECT COUNT(*) FROM users u JOIN roles r ON r.id = u.role_id WHERE r.name = 'admin' AND u.is_active = 1"
+        )->fetchColumn();
+    }
+
+    /** Khóa/mở khóa; tăng auth_version để mọi phiên đang đăng nhập bị thu hồi ngay. */
+    public function setActive(int $userId, bool $active): bool
+    {
+        $st = $this->db->prepare('UPDATE users SET is_active = ?, auth_version = auth_version + 1 WHERE id = ?');
+        return $st->execute([$active ? 1 : 0, $userId]);
+    }
+
+    /** Buộc đăng xuất mọi thiết bị của một tài khoản. */
+    public function revokeSessions(int $userId): bool
+    {
+        $st = $this->db->prepare('UPDATE users SET auth_version = auth_version + 1 WHERE id = ?');
         return $st->execute([$userId]);
     }
 }

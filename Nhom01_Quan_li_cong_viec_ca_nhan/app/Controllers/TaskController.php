@@ -181,10 +181,10 @@ final class TaskController extends Controller
             $this->tasks->update($id, $userId, $payload, $isAdmin);
             $taskOwnerId = (int)$existingTask['user_id'];
             $taskId = $id;
-            Helpers::log('UPDATE_TASK', "ID=$id | $title");
+            Helpers::log('UPDATE_TASK', "ID=$id");
         } else {
             $taskId = $this->tasks->create($userId, $payload);
-            Helpers::log('CREATE_TASK', "ID=$taskId | $title");
+            Helpers::log('CREATE_TASK', "ID=$taskId");
         }
         $this->tasks->syncLabels($taskId, $labelIds);
 

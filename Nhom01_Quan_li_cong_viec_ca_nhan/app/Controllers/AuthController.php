@@ -25,9 +25,7 @@ final class AuthController extends Controller
         if (Helpers::user()) {
             $this->redirect('?page=dashboard');
         }
-        $recoveryCode = $_SESSION['new_recovery_code'] ?? null;
-        unset($_SESSION['new_recovery_code']);
-        $this->render('auth/login', ['title' => 'Đăng nhập', 'newRecoveryCode' => $recoveryCode]);
+        $this->render('auth/login', ['title' => 'Đăng nhập']);
     }
 
     public function login(): void

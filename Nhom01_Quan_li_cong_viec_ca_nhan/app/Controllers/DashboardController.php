@@ -43,7 +43,9 @@ final class DashboardController extends Controller
             $userSummary = $this->db->query(
                 "SELECT COUNT(*) AS total,
                         SUM(CASE WHEN r.name = 'admin' THEN 1 ELSE 0 END) AS admins,
-                        SUM(CASE WHEN r.name <> 'admin' THEN 1 ELSE 0 END) AS members
+                        SUM(CASE WHEN r.name <> 'admin' THEN 1 ELSE 0 END) AS members,
+                        SUM(CASE WHEN u.is_active = 0 THEN 1 ELSE 0 END) AS locked,
+                        SUM(CASE WHEN u.created_at >= (NOW() - INTERVAL 7 DAY) THEN 1 ELSE 0 END) AS new7
                  FROM users u JOIN roles r ON r.id = u.role_id"
             )->fetch() ?: [];
 
@@ -56,12 +58,38 @@ final class DashboardController extends Controller
             )->fetchAll();
 
 
+            // Số lần đăng nhập sai còn lưu trong 24 giờ qua (bảng login_attempts tự dọn sau 24 giờ).
+            try {
+                $failedLogins = (int)$this->db->query(
+                    'SELECT COUNT(*) FROM login_attempts WHERE attempted_at >= (NOW() - INTERVAL 24 HOUR)'
+                )->fetchColumn();
+            } catch (\Throwable $e) {
+                $failedLogins = 0;
+            }
+
+            // Đăng ký mới 7 ngày gần nhất (đủ 7 cột, ngày không có đăng ký = 0).
+            $signupRows = $this->db->query(
+                'SELECT DATE(created_at) AS d, COUNT(*) AS c FROM users
+                 WHERE created_at >= (CURDATE() - INTERVAL 6 DAY) GROUP BY DATE(created_at)'
+            )->fetchAll();
+            $byDay = [];
+            foreach ($signupRows as $row) {
+                $byDay[(string)$row['d']] = (int)$row['c'];
+            }
+            $signups = [];
+            for ($i = 6; $i >= 0; $i--) {
+                $day = date('Y-m-d', strtotime("-$i day"));
+                $signups[] = ['label' => date('d/m', strtotime($day)), 'count' => $byDay[$day] ?? 0];
+            }
+
             $this->render('admin/dashboard', [
                 'title' => 'Tổng quan quản trị',
                 'taskSummary' => array_map('intval', $taskSummary),
                 'userSummary' => array_map('intval', $userSummary),
                 'projectTotal' => $projectTotal,
                 'recentUsers' => $recentUsers,
+                'failedLogins' => $failedLogins,
+                'signups' => $signups,
             ]);
             return;
         }

@@ -61,12 +61,15 @@ return static function (Router $router): void {
     $router->get('profile', [ProfileController::class, 'index']);
     $router->post('upload_avatar', [ProfileController::class, 'uploadAvatar']);
     $router->post('change_password', [ProfileController::class, 'changePassword']);
-    $router->post('generate_recovery_code', [ProfileController::class, 'generateRecoveryCode']);
 
     // Admin
     $router->get('users', [AdminController::class, 'users']);
     $router->post('admin_toggle_role', [AdminController::class, 'toggleRole']);
     $router->post('admin_delete_user', [AdminController::class, 'deleteUser']);
+    $router->post('admin_toggle_active', [AdminController::class, 'toggleActive']);
+    $router->post('admin_create_user', [AdminController::class, 'createUser']);
+    $router->post('admin_reset_password', [AdminController::class, 'resetPassword']);
+    $router->post('admin_force_logout', [AdminController::class, 'forceLogout']);
     $router->get('logs', [AdminController::class, 'logs']);
 
     // Notifications V1

@@ -61,6 +61,16 @@ final class Helpers
         $event = preg_replace('/[^A-Z0-9_\-]/i', '', $event) ?? 'EVENT';
         $detail = substr(str_replace(["\r", "\n", "\0"], ' ', $detail), 0, 500);
         $line = sprintf("[%s] [ip:%s] [%s] %s %s\n", date('Y-m-d H:i:s'), $ipHash, $actor, $event, $detail);
-        file_put_contents($logDir . '/activity.log', $line, FILE_APPEND | LOCK_EX);
+        $logFile = $logDir . '/activity.log';
+        // Xoay vòng: file > 2 MB được đổi tên theo thời gian, chỉ giữ 5 bản gần nhất.
+        if (is_file($logFile) && (int)@filesize($logFile) > 2 * 1024 * 1024) {
+            @rename($logFile, $logDir . '/activity-' . date('Ymd-His') . '.log');
+            $old = glob($logDir . '/activity-*.log') ?: [];
+            rsort($old);
+            foreach (array_slice($old, 5) as $f) {
+                @unlink($f);
+            }
+        }
+        file_put_contents($logFile, $line, FILE_APPEND | LOCK_EX);
     }
 }

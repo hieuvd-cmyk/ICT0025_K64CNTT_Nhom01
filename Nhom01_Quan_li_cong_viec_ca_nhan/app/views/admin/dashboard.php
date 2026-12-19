@@ -22,6 +22,27 @@ $e = static fn($v) => Helpers::e($v);
     <div class="stat"><span>Công việc quá hạn</span><strong class="admin-overdue"><?= $e($taskSummary['overdue'] ?? 0) ?></strong><small>Chỉ hiển thị số liệu tổng hợp</small></div>
 </div>
 
+<div class="admin-section-label">TÀI KHOẢN &amp; AN NINH</div>
+<div class="stats stats-3 admin-stats">
+    <a class="stat admin-stat-link" href="?page=users&amp;status=locked"><span>Tài khoản đã khóa</span><strong class="<?= (int)($userSummary['locked'] ?? 0) > 0 ? 'admin-overdue' : '' ?>"><?= $e($userSummary['locked'] ?? 0) ?></strong><small>Bấm để xem và mở khóa</small></a>
+    <a class="stat admin-stat-link" href="?page=users"><span>Đăng ký mới (7 ngày)</span><strong><?= $e($userSummary['new7'] ?? 0) ?></strong><small>Tài khoản tạo trong 7 ngày gần nhất</small></a>
+    <a class="stat admin-stat-link" href="?page=logs&amp;event=LOGIN_FAIL"><span>Đăng nhập sai (24 giờ)</span><strong class="<?= (int)$failedLogins >= 10 ? 'admin-overdue' : '' ?>"><?= $e($failedLogins) ?></strong><small>Xem chi tiết trong nhật ký</small></a>
+</div>
+
+<section class="card admin-chart-card">
+    <div class="section-head"><div><div class="eyebrow">XU HƯỚNG</div><h2>Đăng ký mới theo ngày</h2></div></div>
+    <?php $maxSignup = max(1, max(array_column($signups, 'count'))); ?>
+    <div class="admin-bars" role="img" aria-label="Biểu đồ số tài khoản đăng ký mới trong 7 ngày gần nhất">
+        <?php foreach ($signups as $day): ?>
+            <div class="admin-bar">
+                <b><?= $e($day['count']) ?></b>
+                <span style="height: <?= (int)round($day['count'] / $maxSignup * 100) ?>%"></span>
+                <small><?= $e($day['label']) ?></small>
+            </div>
+        <?php endforeach; ?>
+    </div>
+</section>
+
 <div class="admin-management-grid">
     <section class="card">
         <div class="section-head">

@@ -73,7 +73,7 @@
         body.textContent = item.body || '';
         toast.appendChild(title);
         if (item.body) toast.appendChild(body);
-        document.body.appendChild(toast);
+        (document.getElementById('toast-container') || document.body).appendChild(toast);
         setTimeout(() => toast.remove(), 5500);
     }
 

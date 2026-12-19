@@ -187,9 +187,9 @@ final class ReminderController extends Controller
                     'title' => $item['task_title'],
                     'email' => $item['email'],
                 ];
-                Helpers::log('SEND_REMINDER_EMAIL', "ReminderID={$item['id']} -> {$item['email']}");
+                Helpers::log('SEND_REMINDER_EMAIL', "ReminderID={$item['id']}");
             } else {
-                Helpers::log('SEND_REMINDER_FAIL', "ReminderID={$item['id']} -> {$item['email']}");
+                Helpers::log('SEND_REMINDER_FAIL', "ReminderID={$item['id']}");
             }
         }
 
