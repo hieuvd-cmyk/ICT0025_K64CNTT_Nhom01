@@ -15,10 +15,7 @@
 ## 1. Vũ Đình Hiệu (2023A0874) – Nhóm trưởng
 
 **Đã thực hiện**
-- Dựng kiến trúc MVC, lớp lõi (`app/Core/`), kết nối CSDL bằng PDO, định tuyến.
-- Đăng xuất, quên mật khẩu, đổi mật khẩu, dashboard người dùng, thông báo qua email.
-- Khu Admin: nhật ký hệ thống, dashboard admin.
-- Cấu hình bảo vệ tệp bằng `.htaccess` và `web.config`; tệp cấu hình mẫu `.env.example`; `setup_admin.php` (chỉ chạy bằng CLI).
+- Kiến trúc MVC, kết nối CSDL, định tuyến; đăng xuất, quên mật khẩu, đổi mật khẩu, dashboard người dùng, thông báo qua email; khu Admin (nhật ký hệ thống, dashboard admin); cấu hình bảo mật và triển khai.
 - Triển khai trang demo trên hosting (PHP 8.3, MySQL 8.0, HTTP); quản lý kho GitHub.
 - Kiểm thử bảo mật và phân quyền: TC01–TC05, TC08–TC10, TC26–TC27.
 - Viết báo cáo: Mở đầu, mục 3.1, 3.4, 3.5, Phụ lục.
@@ -29,10 +26,7 @@
 ## 2. Quàng Thị Mai Lan (2023A0892)
 
 **Đã thực hiện**
-- Ảnh đại diện; đổi trạng thái công việc bằng AJAX.
-- Nhập CSV và xuất CSV.
-- Tạo nhãn và gán nhãn cho công việc.
-- Thông báo trong ứng dụng và thông báo trình duyệt.
+- Ảnh đại diện, đổi trạng thái công việc bằng AJAX, nhập/xuất CSV, tạo và gán nhãn, thông báo trong ứng dụng và trình duyệt.
 - Kiểm thử: TC06–TC07, TC25, TC28–TC29.
 - Viết báo cáo: Chương 1, mục 2.1, 2.4; tổng hợp và định dạng báo cáo.
 

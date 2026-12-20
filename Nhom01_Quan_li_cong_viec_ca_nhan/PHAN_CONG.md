@@ -9,10 +9,10 @@
 
 | TT | Họ và tên | MSSV | Vai trò | Chức năng phụ trách |
 |---|---|---|---|---|
-| 1 | Vũ Đình Hiệu | 2023A0874 | Nhóm trưởng | Kiến trúc MVC, kết nối CSDL, định tuyến; đăng xuất, quên mật khẩu, đổi mật khẩu, dashboard người dùng, thông báo qua email; khu Admin (nhật ký hệ thống, dashboard admin); cấu hình bảo mật và triển khai |
-| 2 | Quàng Thị Mai Lan | 2023A0892 | Thành viên | Ảnh đại diện, đổi trạng thái công việc bằng AJAX, nhập/xuất CSV, tạo và gán nhãn, thông báo trong ứng dụng và trình duyệt |
-| 3 | Khamphavanh Vithakone | 2023AN090 | Thành viên | Thêm, sửa, xóa công việc |
-| 4 | Vilasack Sonesavanh | 2023AN102 | Thành viên | Xác thực: đăng nhập, đăng ký tài khoản người dùng |
+| 1 | Vũ Đình Hiệu | 2023A0874 | Nhóm trưởng | Xác thực (đăng ký, đăng nhập, đăng xuất, quên mật khẩu OTP), Hồ sơ cá nhân (ảnh đại diện, đổi mật khẩu), Dashboard người dùng |
+| 2 | Quàng Thị Mai Lan | 2023A0892 | Thành viên | Công việc (thêm, sửa, xóa, đổi trạng thái AJAX), Nhập/Xuất CSV, Dự án |
+| 3 | Khamphavanh Vithakone | 2023AN090 | Thành viên | Nhãn và gán nhãn cho công việc, Thông báo, Nhắc nhở (kèm cron gửi email) |
+| 4 | Vilasack Sonesavanh | 2023AN102 | Thành viên | Quản trị (quản lý tài khoản, nhật ký, dashboard admin), REST API cho công việc |
 
 Các chức năng còn lại (dự án, nhắc nhở và cron gửi email, quản lý tài khoản, REST API, thiết kế CSDL) do cả nhóm cùng thực hiện, xem mục 4.
 
