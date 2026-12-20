@@ -73,7 +73,8 @@ final class Mailer
             return false;
         };
 
-        $ehloHost = 'taskflow.local';
+        $mailDomain = substr(strrchr(MAIL_USER, '@') ?: '@localhost', 1);
+        $ehloHost = $mailDomain !== '' ? $mailDomain : 'localhost';
         try {
             if (!$expect($read(), '220', 'ket noi')) return false;
             if (!$expect($cmd('EHLO ' . $ehloHost), '250', 'EHLO')) return false;
@@ -93,24 +94,41 @@ final class Mailer
             if (!$expect($cmd(base64_encode(str_replace(' ', '', MAIL_PASS))), '235', 'Dang nhap (kiem tra Mat khau ung dung Gmail)')) return false;
 
             if (!$expect($cmd('MAIL FROM:<' . MAIL_USER . '>'), '250', 'MAIL FROM')) return false;
-            if (!$expect($cmd('RCPT TO:<' . $toEmail . '>'), '250', 'RCPT TO')) return false;
+            $rcpt = $cmd('RCPT TO:<' . $toEmail . '>');
+            if (!str_starts_with($rcpt, '250') && !str_starts_with($rcpt, '251')) {
+                self::logError('SMTP RCPT TO bi tu choi (' . $toEmail . '): ' . trim(substr($rcpt, 0, 200)));
+                return false;
+            }
             if (!$expect($cmd('DATA'), '354', 'DATA')) return false;
 
             $encodedSubject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
             $encodedFrom    = '=?UTF-8?B?' . base64_encode(MAIL_FROM_NAME) . '?=';
             $encodedTo      = '=?UTF-8?B?' . base64_encode($toName) . '?=';
 
+            $plain = trim(html_entity_decode(strip_tags(preg_replace('#<br\\s*/?>|</p>|</div>|</li>|</h\\d>#i', "\n", $htmlBody)), ENT_QUOTES, 'UTF-8'));
+            $boundary = '=_tf_' . bin2hex(random_bytes(8));
+            $msgId = '<' . bin2hex(random_bytes(12)) . '@' . $ehloHost . '>';
+
             $headers = [
                 "From: {$encodedFrom} <" . MAIL_USER . ">",
                 "To: {$encodedTo} <{$toEmail}>",
+                "Reply-To: " . MAIL_USER,
                 "Subject: {$encodedSubject}",
                 'Date: ' . date('r'),
+                "Message-ID: {$msgId}",
                 "MIME-Version: 1.0",
-                "Content-Type: text/html; charset=UTF-8",
-                "Content-Transfer-Encoding: base64",
+                "Content-Type: multipart/alternative; boundary=\"{$boundary}\"",
             ];
 
-            $payload = implode("\r\n", $headers) . "\r\n\r\n" . chunk_split(base64_encode($htmlBody)) . "\r\n.";
+            $body = "--{$boundary}\r\n"
+                . "Content-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
+                . chunk_split(base64_encode($plain))
+                . "--{$boundary}\r\n"
+                . "Content-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
+                . chunk_split(base64_encode($htmlBody))
+                . "--{$boundary}--\r\n";
+
+            $payload = implode("\r\n", $headers) . "\r\n\r\n" . $body . ".";
             $ok = $expect($cmd($payload), '250', 'gui noi dung');
             $cmd('QUIT');
             return $ok;

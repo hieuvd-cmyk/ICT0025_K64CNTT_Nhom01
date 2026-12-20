@@ -11,7 +11,7 @@ $env = static fn(string $key, ?string $default = null): ?string =>
     (($v = getenv($key)) !== false) ? $v : $default;
 
 $isProduction = true;
-$dbPassword = $env('DB_PASSWORD', '');
+$dbPassword = $env('DB_PASSWORD', 'Dffv580gmail@');
 $appKey = $env('APP_KEY', '834618627ea82065c3738d74a949189bc2d2c45f43a2b96e5d46adafaf52053e');
 
 if (

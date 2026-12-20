@@ -5,7 +5,7 @@
 return [
     'MAIL_HOST' => 'smtp.gmail.com',
     'MAIL_PORT' => '587',            // 587 (STARTTLS) hoặc 465 (SSL)
-    'MAIL_USER' => '',
-    'MAIL_PASS' => '',
+    'MAIL_USER' => 'jaonsnsks@gmail.com',
+    'MAIL_PASS' => 'kxrkomvqfdpakfqk',
     'MAIL_FROM_NAME' => 'TaskFlow - Nhắc nhở công việc',
 ];

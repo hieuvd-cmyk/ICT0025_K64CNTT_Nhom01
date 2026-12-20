@@ -4,7 +4,7 @@ $e = static fn($v) => Helpers::e($v);
 ?>
 <section class="auth card">
     <h1>Xác minh OTP</h1>
-    <p class="muted">Nhập mã 6 chữ số được gửi đến email của bạn, sau đó tạo mật khẩu mới. Mã có hiệu lực trong 10 phút.</p>
+    <p class="muted">Nhập mã 6 chữ số được gửi đến email của bạn, sau đó tạo mật khẩu mới. Mã có hiệu lực trong 10 phút. Nếu không thấy email, hãy kiểm tra mục <strong>Thư rác (Spam)</strong>.</p>
     <form method="post">
         <input type="hidden" name="csrf" value="<?= $e($csrf) ?>">
         <label>Email</label>

@@ -172,6 +172,12 @@ final class AuthController extends Controller
 
         $_SESSION['reset_email'] = $email;
         $u = $this->users->findByEmail($email);
+        $maskedEmail = substr($email, 0, 2) . '***' . substr($email, (int)strrpos($email, '@'));
+        if (!$u) {
+            Helpers::log('PASSWORD_OTP_SKIP', 'Khong tim thay tai khoan voi email ' . $maskedEmail);
+        } elseif ((int)($u['is_active'] ?? 1) !== 1) {
+            Helpers::log('PASSWORD_OTP_SKIP', 'Tai khoan bi khoa (is_active=0): ' . $maskedEmail);
+        }
 
         if ($u && (int)($u['is_active'] ?? 1) === 1) {
             $userId = (int)$u['id'];
@@ -192,6 +198,9 @@ final class AuthController extends Controller
             }
 
             $sent = false;
+            if ($insertedId === 0) {
+                Helpers::log('PASSWORD_OTP_SKIP', 'Khong luu duoc OTP vao password_resets cho ' . $maskedEmail);
+            }
             if ($insertedId > 0) {
                 // Vô hiệu hóa các OTP cũ chưa dùng của tài khoản này.
                 $old = $this->db->prepare('UPDATE password_resets SET used_at = NOW() WHERE user_id = ? AND used_at IS NULL AND id <> ?');
@@ -206,18 +215,19 @@ final class AuthController extends Controller
                     . '<p>Mã có hiệu lực trong <strong>10 phút</strong> và chỉ dùng được một lần. Không chia sẻ mã này cho bất kỳ ai.</p>'
                     . '<p style="color:#64748b;font-size:13px;">Nếu bạn không yêu cầu, hãy bỏ qua email này.</p></div>';
                 try {
-                    $sent = Mailer::send($email, (string)($u['full_name'] ?? ''), '[TaskFlow] Mã OTP đặt lại mật khẩu', $html);
+                    $sent = Mailer::send($email, (string)($u['full_name'] ?? ''), 'Mã xác nhận đặt lại mật khẩu TaskFlow', $html);
                 } catch (\Throwable $e) {
                     $sent = false;
+                    Mailer::$lastError = 'Exception: ' . $e->getMessage();
                 }
                 if (!$sent) {
                     $del = $this->db->prepare('DELETE FROM password_resets WHERE id = ?');
                     $del->execute([$insertedId]);
-                    Helpers::log('PASSWORD_OTP_MAIL_FAIL', 'Không gửi được OTP');
+                    Helpers::log('PASSWORD_OTP_MAIL_FAIL', 'Khong gui duoc OTP toi ' . $maskedEmail . ' | ' . Mailer::$lastError);
                     Helpers::flash('Không gửi được email OTP. Vui lòng kiểm tra cấu hình email (xem logs/activity.log) hoặc thử lại sau.');
                     $this->redirect('?page=forgot_password');
                 }
-                Helpers::log('PASSWORD_OTP_SENT', 'Đã gửi OTP đặt lại mật khẩu');
+                Helpers::log('PASSWORD_OTP_SENT', 'SMTP da nhan OTP gui toi ' . $maskedEmail);
             }
         }
 
