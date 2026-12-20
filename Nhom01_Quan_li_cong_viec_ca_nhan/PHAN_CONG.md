@@ -9,57 +9,58 @@
 
 | TT | Họ và tên | MSSV | Vai trò | Chức năng phụ trách |
 |---|---|---|---|---|
-| 1 | Vũ Đình Hiệu | 2023A0874 | Nhóm trưởng | Xác thực (đăng ký, đăng nhập, đăng xuất, quên mật khẩu OTP), Hồ sơ cá nhân (ảnh đại diện, đổi mật khẩu), Dashboard người dùng |
-| 2 | Quàng Thị Mai Lan | 2023A0892 | Thành viên | Công việc (thêm, sửa, xóa, đổi trạng thái AJAX), Nhập/Xuất CSV, Dự án |
-| 3 | Khamphavanh Vithakone | 2023AN090 | Thành viên | Nhãn và gán nhãn cho công việc, Thông báo, Nhắc nhở (kèm cron gửi email) |
-| 4 | Vilasack Sonesavanh | 2023AN102 | Thành viên | Quản trị (quản lý tài khoản, nhật ký, dashboard admin), REST API cho công việc |
+| 1 | Vũ Đình Hiệu | 2023A0874 | Nhóm trưởng | Quản trị (quản lý tài khoản, nhật ký, dashboard admin), REST API cho công việc |
+| 2 | Quàng Thị Mai Lan | 2023A0892 | Thành viên | Nhãn và gán nhãn cho công việc, Thông báo, Nhắc nhở (kèm cron gửi email) |
+| 3 | Khamphavanh Vithakone | 2023AN090 | Thành viên | Công việc (thêm, sửa, xóa, đổi trạng thái AJAX), Nhập/Xuất CSV, Dự án |
+| 4 | Vilasack Sonesavanh | 2023AN102 | Thành viên | Xác thực (đăng ký, đăng nhập, đăng xuất, quên mật khẩu OTP), Hồ sơ cá nhân (ảnh đại diện, đổi mật khẩu), Dashboard người dùng |
 
-Các chức năng còn lại (dự án, nhắc nhở và cron gửi email, quản lý tài khoản, REST API, thiết kế CSDL) do cả nhóm cùng thực hiện, xem mục 4.
 
 ## 2. Chức năng chính của hệ thống
 
 - **Xác thực:** đăng ký, đăng nhập, đăng xuất, quên mật khẩu bằng OTP, đổi mật khẩu.
 - **Hồ sơ cá nhân:** họ tên, mật khẩu, ảnh đại diện.
-- **Công việc:** thêm, xem, sửa, xóa, đổi trạng thái bằng AJAX, tìm kiếm và lọc.
-- **Dự án và nhãn:** gom công việc theo dự án, nhãn có màu và gán nhãn cho công việc.
-- **Nhắc nhở và thông báo:** nhắc nhở theo ngày giờ, thông báo trong ứng dụng, trình duyệt và email, cron gửi email nhắc nhở.
-- **Nhập/Xuất CSV:** tệp mẫu, kiểm tra dòng sai và dòng trùng.
 - **Dashboard người dùng:** thống kê công việc theo trạng thái, ưu tiên, hạn.
+- **Công việc:** thêm, xem, sửa, xóa, đổi trạng thái bằng AJAX, tìm kiếm và lọc.
+- **Dự án và nhãn:** gom công việc theo dự án; nhãn có màu và gán nhãn cho công việc.
+- **Nhập/Xuất CSV:** tệp mẫu, kiểm tra dòng sai và dòng trùng.
+- **Nhắc nhở và thông báo:** nhắc nhở theo ngày giờ; thông báo trong ứng dụng, trình duyệt và email; cron gửi email nhắc nhở.
 - **Quản trị:** dashboard admin, quản lý tài khoản, nhật ký hệ thống.
 - **REST API cho công việc.**
 
 ## 3. Phân công theo thành viên
 
 ### Vũ Đình Hiệu – Nhóm trưởng
-- Kiến trúc MVC, lớp lõi (`app/Core/`), kết nối CSDL bằng PDO, định tuyến.
-- Đăng xuất, quên mật khẩu, đổi mật khẩu, dashboard người dùng, thông báo qua email.
-- Khu Admin: nhật ký hệ thống, dashboard admin.
-- Cấu hình bảo vệ tệp (`.htaccess`, `web.config`), `.env.example`, `setup_admin.php`.
-- Triển khai trang demo trên hosting; quản lý kho GitHub.
-- Kiểm thử: TC01–TC05, TC08–TC10, TC26–TC27.
+- Quản trị: quản lý tài khoản, nhật ký hệ thống, dashboard admin.
+- REST API cho công việc.
+- Quản lý kho GitHub và triển khai trang demo.
+- Kiểm thử: TC06 (khóa tài khoản), TC08–TC10 (phân quyền, cô lập dữ liệu), TC25–TC28 (quản lý tài khoản, Admin cuối cùng, XSS, nhật ký).
 - Báo cáo: Mở đầu, mục 3.1, 3.4, 3.5, Phụ lục.
 
 ### Quàng Thị Mai Lan
-- Ảnh đại diện, đổi trạng thái công việc bằng AJAX.
-- Nhập CSV, xuất CSV.
-- Tạo nhãn và gán nhãn cho công việc.
-- Thông báo trong ứng dụng và thông báo trình duyệt.
-- Kiểm thử: TC06–TC07, TC25, TC28–TC29.
+- Nhãn và gán nhãn cho công việc.
+- Thông báo (trong ứng dụng, trình duyệt, email).
+- Nhắc nhở, kèm cron gửi email.
+- Kiểm thử: TC16, TC18 (lọc, nhãn), TC19–TC21 (nhắc nhở, thông báo, cài đặt thông báo).
 - Báo cáo: Chương 1, mục 2.1, 2.4; tổng hợp và định dạng báo cáo.
 
 ### Khamphavanh Vithakone
-- Thêm, sửa, xóa công việc.
-- Kiểm thử: TC11–TC18.
+- Công việc: thêm, sửa, xóa, đổi trạng thái bằng AJAX.
+- Nhập/Xuất CSV.
+- Dự án.
+- Kiểm thử: TC11–TC15, TC17 (công việc, tìm kiếm, dự án), TC22–TC24 (CSV).
 - Báo cáo: mục 3.2, Chương 4.
 
 ### Vilasack Sonesavanh
-- Xác thực: đăng nhập, đăng ký tài khoản người dùng.
-- Kiểm thử: TC19–TC24.
+- Xác thực: đăng ký, đăng nhập, đăng xuất, quên mật khẩu bằng OTP.
+- Hồ sơ cá nhân: ảnh đại diện, đổi mật khẩu.
+- Dashboard người dùng.
+- Kiểm thử: TC01–TC05 (đăng ký, đăng nhập), TC07 (khôi phục mật khẩu).
 - Báo cáo: mục 2.2, 2.3, 3.3, tài liệu tham khảo và khai báo AI.
 
 ## 4. Công việc chung của cả nhóm
 
-- Các chức năng còn lại (dự án, nhắc nhở và cron, quản lý tài khoản, REST API, thiết kế CSDL): nhóm cùng thực hiện, tích hợp và sửa lỗi chéo.
+- Thiết kế cơ sở dữ liệu, kiến trúc MVC, cấu hình bảo mật; tích hợp và sửa lỗi chéo giữa các phần.
+- Kiểm thử giao diện di động (TC29).
 - Chuẩn bị slide `Nhom01_Slide.pptx`.
 - Quay video giới thiệu và demo, đăng YouTube chế độ Unlisted.
 - Trình bày và vấn đáp: mọi thành viên cùng tham gia.
